@@ -48,9 +48,9 @@ body{
 <div id="app"></div>
 
 <script>
-const SUITS = ["♠","♥","♦","♣","★"];
-const suitColor = (i) => (i===1||i===2 ? "var(--red)" : i===4 ? "var(--gold)" : "var(--ink)");
-const suitGlow  = (i) => (i===1||i===2 ? "#d98a8a" : i===4 ? "#e6cf7a" : "#cfe3d8");
+const SUITS = ["♠","♥","♦","♣"];
+const suitColor = (i) => (i===1||i===2 ? "var(--red)" : "var(--ink)");
+const suitGlow  = (i) => (i===1||i===2 ? "#d98a8a" : "#cfe3d8");
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let state = { screen:"setup", players:[], maxRounds:10, rounds:[] };
@@ -65,7 +65,7 @@ function loadGame(){
     const raw=localStorage.getItem(LS_KEY);
     if(!raw) return;
     const g=JSON.parse(raw);
-    if(g && g.screen==="play" && Array.isArray(g.players) && g.players.length>=3 && Array.isArray(g.rounds)){
+    if(g && g.screen==="play" && Array.isArray(g.players) && g.players.length>=2 && g.players.length<=4 && Array.isArray(g.rounds)){
       state=g;
     }
   }catch(e){}
@@ -74,7 +74,7 @@ function wipeGame(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
 }
 // setup transient
-let setupNames = ["","","","",""];
+let setupNames = ["","","",""];
 let setupCount = 4;
 let setupRounds = 10;
 // round entry transient
@@ -92,18 +92,19 @@ function computeDeltas(players, e){
     if(w) mult = e[w].joker || 1;
   }
   const d = {};
+  const handedTo = {};
+  if(!anyCheat){
+    ids.forEach(id=>{
+      const x = e[id];
+      if(x.status==="won" && x.handedFrom) handedTo[x.handedFrom] = (handedTo[x.handedFrom]||0) + 10;
+    });
+  }
   ids.forEach(id=>{
     const x = e[id];
     if(anyCheat) d[id] = x.status==="cheat" ? 50 : 0;
     else if(x.status==="won") d[id] = -6*mult;
-    else d[id] = (parseInt(x.hand)||0)*mult;
+    else d[id] = ((parseInt(x.hand)||0) + (handedTo[id]||0)) * mult;
   });
-  if(!anyCheat){
-    ids.forEach(id=>{
-      const x = e[id];
-      if(x.status==="won" && x.handedFrom && d[x.handedFrom]!==undefined) d[x.handedFrom]+=10;
-    });
-  }
   return {deltas:d, anyCheat};
 }
 function totals(){
@@ -132,11 +133,11 @@ function renderSetup(){
       <div class="card" style="padding:20px;">
         <label class="disp" style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;">How many players</label>
         <div style="display:flex;gap:10px;margin-top:10px;" id="countRow">
-          ${[3,4,5].map(c=>`<button class="seg ${setupCount===c?"on":""}" data-count="${c}" style="flex:1;padding:11px 0;font-size:15px;">${c}</button>`).join("")}
+          ${[2,3,4].map(c=>`<button class="seg ${setupCount===c?"on":""}" data-count="${c}" style="flex:1;padding:11px 0;font-size:15px;">${c}</button>`).join("")}
         </div>
         <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;margin-top:22px;">Players</label>
         <div style="display:grid;gap:10px;margin-top:10px;" id="nameRows">
-          ${[0,1,2,3,4].map(i=>`
+          ${[0,1,2,3].map(i=>`
             <div class="nameRow" data-row="${i}" style="display:${i<setupCount?"flex":"none"};align-items:center;gap:10px;">
               <span class="mono" style="width:22px;text-align:center;color:${suitColor(i)};font-size:18px;">${SUITS[i]}</span>
               <input class="input" data-name="${i}" style="font-family:Inter;font-size:16px;" maxlength="14" placeholder="Player ${i+1}" value="${esc(setupNames[i])}">
@@ -328,7 +329,7 @@ function confirmNew(){
   ov.querySelector("#keepBtn").addEventListener("click",()=>ov.remove());
   ov.querySelector("#resetBtn").addEventListener("click",()=>{
     ov.remove();
-    setupNames=["","","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
+    setupNames=["","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
     wipeGame();
     state={screen:"setup",players:[],maxRounds:10,rounds:[]};
     render();
@@ -401,6 +402,7 @@ function closeRound(){
   document.body.style.position="";
   document.body.style.width="";
   entry=null;
+  editIndex=null;
 }
 
 function setStatus(id,status){
@@ -457,7 +459,7 @@ function buildCtrl(p){
     inp.className="input"; inp.style.cssText="width:100px;font-size:16px;padding:7px 10px;"; inp.inputMode="numeric";
     inp.placeholder="Hand value"; inp.value=e.hand;
     inp.addEventListener("input",ev=>{
-      const v=ev.target.value.replace(/[^0-9]/g,"");
+      const v=ev.target.value.replace(/[^0-9]/g,"").slice(0,4);
       ev.target.value=v; e.hand=v; recompute();
     });
     inp.addEventListener("focus",()=>{
