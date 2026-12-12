@@ -19,8 +19,8 @@ start playing.
 The game is saved in the browser, so closing or refreshing the page won't lose
 the scores.
 
-Tap ☀ / ☾ at the top to switch between the green felt (dark) and the light
-theme. Your choice is remembered.
+The app follows your phone's light/dark setting. Tap ☀ / ☾ at the top to pick
+one yourself; your choice is remembered.
 
 ## Scoring rules
 
