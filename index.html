@@ -349,13 +349,20 @@ function confirmNew(){
   ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
   document.body.appendChild(ov);
   ov.querySelector("#keepBtn").addEventListener("click",()=>ov.remove());
-  ov.querySelector("#sameBtn").addEventListener("click",()=>{ ov.remove(); rematch(); });
+  ov.querySelector("#sameBtn").addEventListener("click",()=>{
+    ov.remove();
+    confirmDialog("Are you sure? All current scores will be cleared and a new game starts with the same players.",
+      "Cancel","Yes, restart",rematch);
+  });
   ov.querySelector("#resetBtn").addEventListener("click",()=>{
     ov.remove();
-    setupNames=["","","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
-    wipeGame();
-    state={screen:"setup",players:[],maxRounds:10,rounds:[]};
-    render();
+    confirmDialog("Are you sure? All current scores will be cleared and you'll go back to setup to pick new players.",
+      "Cancel","Yes, new players",()=>{
+        setupNames=["","","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
+        wipeGame();
+        state={screen:"setup",players:[],maxRounds:10,rounds:[]};
+        render();
+      });
   });
 }
 
