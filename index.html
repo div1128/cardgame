@@ -21,32 +21,54 @@ body{overscroll-behavior:none;}
 :root{
   --felt:#0f3b2e; --felt2:#0a2b21; --ivory:#f4efe3; --ivory2:#ece5d4;
   --ink:#1d2420; --red:#b22a2a; --gold:#cda434; --line:#d8cfbb;
+  /* dark (green felt) theme — the default */
+  --page-bg:radial-gradient(120% 90% at 50% -10%, #16513e 0%, var(--felt) 42%, var(--felt2) 100%);
+  --on-page:var(--ivory); --on-page-muted:#bcd2c7; --on-page-faint:#9fb8ac;
+  --glass:rgba(244,239,227,.12); --glass-line:rgba(244,239,227,.18);
+  --bar:rgba(10,43,33,.9); --card:var(--ivory);
+  --card-shadow:0 10px 24px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.4) inset;
+  --accent:var(--gold);
+}
+:root[data-theme="light"]{
+  --page-bg:radial-gradient(120% 90% at 50% -10%, #fbf8f1 0%, #f1ebdd 45%, #e6dec9 100%);
+  --on-page:#0f3b2e; --on-page-muted:#4f5f56; --on-page-faint:#5f6d64;
+  --glass:rgba(15,59,46,.08); --glass-line:rgba(15,59,46,.22);
+  --bar:rgba(236,229,212,.96); --card:#fffdf8;
+  --card-shadow:0 6px 16px rgba(60,48,20,.12),0 1px 2px rgba(60,48,20,.08);
+  --accent:#9a7b14;
 }
 html,body{height:100%;}
 body{
   font-family:'Inter',system-ui,sans-serif; color:var(--ink);
-  background:radial-gradient(120% 90% at 50% -10%, #16513e 0%, var(--felt) 42%, var(--felt2) 100%);
+  background:var(--page-bg);
   background-attachment:fixed; min-height:100dvh;
 }
 #app{padding:calc(18px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;}
 .disp{font-family:'Bricolage Grotesque',sans-serif;}
 .mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;}
-.card{background:var(--ivory);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.4) inset;}
-.btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;border:none;border-radius:13px;cursor:pointer;transition:transform .08s ease,filter .15s ease;}
-.btn:active{transform:translateY(1px) scale(.99);}
-.seg{border:1px solid var(--line);background:#fff;color:#7a7466;border-radius:10px;padding:9px 0;font-weight:600;font-size:13px;cursor:pointer;transition:all .12s ease;font-family:'Inter';}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);}
+.btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;border:none;border-radius:13px;cursor:pointer;transition:transform .22s cubic-bezier(.3,1.6,.5,1),filter .15s ease,box-shadow .15s ease;}
+/* press: quick squish; release: springs back with a small overshoot */
+.btn:active{transform:scale(.95);filter:brightness(.92);transition-duration:.06s;}
+.seg{border:1px solid var(--line);background:#fff;color:#7a7466;border-radius:10px;padding:12px 0;min-height:44px;font-weight:600;font-size:13px;cursor:pointer;transition:all .12s ease;font-family:'Inter';}
 .seg.on{background:var(--ink);color:var(--ivory);border-color:var(--ink);}
 .seg.on.won{background:#16513e;border-color:#16513e;}
 .seg.on.cheat{background:var(--red);border-color:var(--red);}
-.chip{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer;color:#7a7466;font-family:'Inter';}
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer;color:#7a7466;font-family:'Inter';}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#3a2f0c;}
-.seg:active,.chip:active{transform:scale(.96);}
+.seg:active,.chip:active,.nameBtn:active{transform:scale(.94);transition-duration:.06s;}
+.chip,.nameBtn{transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .12s ease,color .12s ease;}
+.chip.on,.seg.on{animation:select .28s cubic-bezier(.3,1.6,.5,1);}
+@keyframes select{0%{transform:scale(.9)}100%{transform:none}}
+.histRow{transition:background .15s ease;}
 .histRow:active{background:#efe8d6;}
+.iconBtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--glass);color:var(--on-page);font-size:18px;border-radius:12px;}
 .btn:focus-visible,.seg:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
-.dealer{flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;border:2px dashed #cfc6b0;background:transparent;color:#cfc6b0;cursor:pointer;padding:0;transition:all .12s ease;}
+.dealer{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;border:2px dashed #cfc6b0;background:transparent;color:#cfc6b0;cursor:pointer;padding:0;transition:all .12s ease;}
 .dealer.on{border:2px solid #2a2208;background:var(--gold);color:#2a2208;box-shadow:0 2px 4px rgba(0,0,0,.25);}
 span.dealer{cursor:default;}
-.dealer:active{transform:scale(.92);}
+button.dealer::after{content:"";position:absolute;inset:-8px;border-radius:50%;} /* 48px touch area */
+.dealer:active{transform:scale(.88);transition-duration:.06s;}
 .input{font-family:'Space Mono',monospace;font-size:18px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;background:#fff;color:var(--ink);}
 .input:focus{outline:2px solid var(--felt);border-color:var(--felt);}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -60,7 +82,7 @@ span.dealer{cursor:default;}
 .celebrate.winnerBox{animation:winnerIn .6s cubic-bezier(.2,.9,.3,1.2) both;}
 .celebrate .winnerName{background:linear-gradient(100deg,var(--ink) 40%,#cda434 50%,var(--ink) 60%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s ease .5s 2;}
 .total.bump{animation:bump .45s ease;}
-@media (prefers-reduced-motion: reduce){.pop,.celebrate .trophy,.celebrate.winnerBox,.celebrate .winnerName,.total.bump{animation:none}}
+@media (prefers-reduced-motion: reduce){.pop,.celebrate .trophy,.celebrate.winnerBox,.celebrate .winnerName,.total.bump,.chip.on,.seg.on{animation:none}.btn,.chip,.seg,.dealer,.nameBtn{transition:none}}
 </style>
 </head>
 <body>
@@ -70,7 +92,7 @@ span.dealer{cursor:default;}
 // \uFE0E = draw as a plain symbol, not an emoji (iPhone)
 const SUITS = ["♠\uFE0E","♥\uFE0E","♦\uFE0E","♣\uFE0E","★\uFE0E"];
 const suitColor = (i) => (i===4 ? "#b8901c" : i===1||i===2 ? "var(--red)" : "var(--ink)");
-const suitGlow  = (i) => (i===4 ? "var(--gold)" : i===1||i===2 ? "#d98a8a" : "#cfe3d8");
+const suitGlow  = (i) => isLight() ? suitColor(i) : (i===4 ? "var(--gold)" : i===1||i===2 ? "#d98a8a" : "#cfe3d8");
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let state = { screen:"setup", players:[], maxRounds:10, rounds:[] };
@@ -102,6 +124,27 @@ let setupDealer = 0; // index of the player who deals first
 let entry = null; // { [id]: {status, joker, handedFrom, hand} }
 
 const app = document.getElementById("app");
+
+// ---------- theme (dark felt / light) ----------
+const THEME_KEY="scorecard-theme";
+const isLight = () => document.documentElement.dataset.theme==="light";
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = t==="light" ? "#f1ebdd" : "#0f3b2e";
+}
+function themeBtnHTML(){
+  return `<button class="btn iconBtn" data-theme-toggle aria-label="Switch to ${isLight()?"dark":"light"} theme" title="${isLight()?"Dark":"Light"} theme">${isLight()?"☾\uFE0E":"☀\uFE0E"}</button>`;
+}
+// One listener for every theme button, whichever screen it is on.
+app.addEventListener("click",e=>{
+  if(!e.target.closest("[data-theme-toggle]")) return;
+  const next = isLight() ? "dark" : "light";
+  applyTheme(next);
+  try{ localStorage.setItem(THEME_KEY,next); }catch(err){}
+  boardAnimated = true; // don't replay the entrance animation
+  render();
+});
+try{ applyTheme(localStorage.getItem(THEME_KEY)==="light" ? "light" : "dark"); }catch(e){ applyTheme("dark"); }
 
 // ---------- scoring ----------
 function computeDeltas(players, e){
@@ -159,12 +202,13 @@ function render(){
 function renderSetup(){
   app.innerHTML = `
     <div class="pop">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:-36px;">${themeBtnHTML()}</div>
       <header style="text-align:center;margin:10px 0 22px;">
         <div style="display:flex;gap:6px;justify-content:center;font-size:13px;">
           ${SUITS.map((s,i)=>`<span style="color:${suitGlow(i)};opacity:.85">${s}</span>`).join("")}
         </div>
-        <h1 class="disp" style="color:var(--ivory);font-size:42px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em;">Scorecard</h1>
-        <p style="color:#bcd2c7;font-size:14px;">Keep the round score for your card game</p>
+        <h1 class="disp" style="color:var(--on-page);font-size:42px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em;">Scorecard</h1>
+        <p style="color:var(--on-page-muted);font-size:14px;">Keep the round score for your card game</p>
       </header>
       <div class="card" style="padding:20px;">
         <label class="disp" style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;">How many players</label>
@@ -247,10 +291,13 @@ function renderBoard(){
     <div class="${animClass}">
       <header style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;">
         <div>
-          <h1 class="disp" style="color:var(--ivory);font-size:28px;font-weight:800;letter-spacing:-.02em;">Scorecard</h1>
-          <p class="mono" style="color:#bcd2c7;font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--gold);">${esc(dealer.name)} deals</span>`:""}</p>
+          <h1 class="disp" style="color:var(--on-page);font-size:28px;font-weight:800;letter-spacing:-.02em;">Scorecard</h1>
+          <p class="mono" style="color:var(--on-page-muted);font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--accent);">${esc(dealer.name)} deals</span>`:""}</p>
         </div>
-        <button class="btn" id="rulesBtn" style="background:rgba(244,239,227,.12);color:var(--ivory);font-size:13px;padding:8px 12px;">Rules</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${themeBtnHTML()}
+          <button class="btn" id="rulesBtn" style="background:var(--glass);color:var(--on-page);font-size:14px;padding:0 16px;height:44px;">Rules</button>
+        </div>
       </header>
 
       ${showRules?`
@@ -307,7 +354,7 @@ function renderBoard(){
           return `<div class="card pcard" data-pid="${p.id}" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--gold)":"transparent"};">
             <span class="mono" style="font-size:15px;color:#aaa291;width:18px;">${idx+1}</span>
             <span style="flex:none;width:24px;text-align:center;font-size:20px;line-height:1;color:${suitColor(orig)};">${SUITS[orig]}</span>
-            <button class="disp nameBtn" data-edit="${p.id}" style="flex:1;text-align:left;background:transparent;border:none;cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);display:flex;align-items:center;gap:6px;">
+            <button class="disp nameBtn" data-edit="${p.id}" style="flex:1;min-width:0;min-height:44px;padding:6px 0;text-align:left;background:transparent;border:none;cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);display:flex;align-items:center;gap:6px;">
               ${esc(p.name)} <span style="font-size:12px;color:#c3bba8;">✎</span>
             </button>
             ${!dealer ? "" : state.rounds.length===0
@@ -325,8 +372,8 @@ function renderBoard(){
       ${state.rounds.length>0?`
       <div style="margin-top:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="disp" style="color:#bcd2c7;font-size:12px;text-transform:uppercase;letter-spacing:.1em;">History · tap a round to edit</span>
-          <button class="btn" id="undoBtn" style="background:transparent;color:#bcd2c7;font-size:13px;">↩&#xFE0E; Undo last</button>
+          <span class="disp" style="color:var(--on-page-muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em;">History · tap a round to edit</span>
+          <button class="btn" id="undoBtn" style="background:transparent;color:var(--on-page-muted);font-size:13px;padding:0 6px;height:44px;margin-right:-6px;">↩&#xFE0E; Undo last</button>
         </div>
         <div class="card" style="margin-top:8px;padding:6px 4px;overflow-x:auto;">
           <table class="mono" style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -337,19 +384,19 @@ function renderBoard(){
             </tr></thead>
             <tbody>
               ${state.rounds.map((r,ri)=>`<tr class="histRow" data-ri="${ri}" style="border-top:1px solid var(--line);cursor:pointer;">
-                <td style="padding:8px;color:#aaa291;">${ri+1}</td>
-                ${state.players.map(p=>{const v=r.deltas[p.id]; return `<td style="padding:8px;text-align:right;color:${v<0?"#16734f":v>=50?"var(--red)":"var(--ink)"};">${v>0?"+":""}${v}</td>`;}).join("")}
-                <td style="padding:8px 6px;color:#c3bba8;font-size:11px;">${r.entries?"✎":""}</td>
+                <td style="padding:13px 8px;color:#aaa291;">${ri+1}</td>
+                ${state.players.map(p=>{const v=r.deltas[p.id]; return `<td style="padding:13px 8px;text-align:right;color:${v<0?"#16734f":v>=50?"var(--red)":"var(--ink)"};">${v>0?"+":""}${v}</td>`;}).join("")}
+                <td style="padding:13px 6px;color:#c3bba8;font-size:11px;">${r.entries?"✎":""}</td>
               </tr>`).join("")}
             </tbody>
           </table>
         </div>
       </div>`:""}
 
-      <button class="btn" id="newBtn" style="margin-top:18px;width:100%;padding:10px 0;background:transparent;color:#9fb8ac;font-size:13px;border:1px solid rgba(244,239,227,.18);">New game</button>
+      <button class="btn" id="newBtn" style="margin-top:18px;width:100%;padding:14px 0;background:transparent;color:var(--on-page-faint);font-size:14px;border:1px solid var(--glass-line);">New game</button>
     </div>
 
-    <div style="position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(10,43,33,.9) 40%);display:flex;justify-content:center;">
+    <div style="position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bar) 40%);display:flex;justify-content:center;">
       ${!done
         ? `<button class="btn" id="addBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--gold);color:#2a2208;font-size:18px;">+ Score round ${state.rounds.length+1}</button>`
         : `<button class="btn" id="rematchBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--gold);color:#2a2208;font-size:18px;">↻ Play again · same players</button>`}
@@ -748,6 +795,9 @@ function confirmDialog(msg,noLabel,yesLabel,onYes){
   ov.querySelector("[data-yes]").addEventListener("click",()=>{ ov.remove(); onYes(); });
 }
 
+document.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".btn,.seg,.chip,.dealer") && navigator.vibrate){ try{ navigator.vibrate(5); }catch(err){} }
+},{passive:true});
 loadGame();
 render();
 </script>

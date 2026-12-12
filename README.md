@@ -19,6 +19,9 @@ start playing.
 The game is saved in the browser, so closing or refreshing the page won't lose
 the scores.
 
+Tap ☀ / ☾ at the top to switch between the green felt (dark) and the light
+theme. Your choice is remembered.
+
 ## Scoring rules
 
 **Lowest total wins.**
