@@ -8,7 +8,9 @@ start playing.
 
 1. Open `index.html`, or the hosted link if GitHub Pages is turned on
    (`https://div1128.github.io/cardgame/`).
-2. Pick **2–5 players**, type their names, and choose **5 or 10 rounds**.
+2. Pick **2–5 players**, type their names, choose **who deals first**, and
+   choose **5 or 10 rounds**. (You can still change the first dealer before
+   round 1 by tapping "… deals ✎" at the top of the scoreboard.)
 3. Tap **Deal in**. After each round, tap **+ Score round**, mark the winner,
    and enter everyone else's hand value.
 4. When the last round is scored, the winner and a few stats are shown.
@@ -29,8 +31,9 @@ the scores.
   **+10**.
 - If someone is caught **cheating**, they score **+50** and everyone else
   scores **0** for that round.
-- The player with the **highest total deals** the next round. On a tie, the
-  one who scored more in the last round deals.
+- You choose who **deals first**. After that, the player with the **highest
+  total deals** the next round. On a tie, the one who scored more in the last
+  round deals.
 
 ## Editing during a game
 

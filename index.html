@@ -77,6 +77,7 @@ function wipeGame(){
 let setupNames = ["","","","",""];
 let setupCount = 4;
 let setupRounds = 10;
+let setupDealer = 0; // index of the player who deals first
 // round entry transient
 let entry = null; // { [id]: {status, joker, handedFrom, hand} }
 
@@ -110,6 +111,8 @@ function computeDeltas(players, e){
 // Next dealer = player with the highest total. Ties go to whoever scored
 // higher in the last round, then to the earlier player in seat order.
 function nextDealer(t){
+  if(state.rounds.length===0)
+    return state.players.find(p=>p.id===state.firstDealer) || state.players[0];
   const last = state.rounds[state.rounds.length-1];
   let best = null;
   state.players.forEach(p=>{
@@ -156,6 +159,8 @@ function renderSetup(){
               <input class="input" data-name="${i}" style="font-family:Inter;font-size:16px;" maxlength="14" placeholder="Player ${i+1}" value="${esc(setupNames[i])}">
             </div>`).join("")}
         </div>
+        <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;margin-top:22px;">Who deals first?</label>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;" id="dealerRow"></div>
         <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;margin-top:22px;">Rounds</label>
         <div style="display:flex;gap:10px;margin-top:10px;" id="roundRow">
           ${[5,10].map(r=>`<button class="seg ${setupRounds===r?"on":""}" data-rounds="${r}" style="flex:1;padding:12px 0;font-size:15px;">${r} rounds</button>`).join("")}
@@ -164,14 +169,25 @@ function renderSetup(){
       </div>
     </div>`;
 
+  const dealerRow = app.querySelector("#dealerRow");
+  function drawDealerRow(){
+    if(setupDealer>=setupCount) setupDealer=0;
+    dealerRow.innerHTML = Array.from({length:setupCount},(_,i)=>{
+      const nm = (setupNames[i]||"").trim() || ("Player "+(i+1));
+      return `<button class="chip ${setupDealer===i?"on":""}" data-dealer="${i}"><span style="color:${suitColor(i)};margin-right:4px;">${SUITS[i]}</span>${esc(nm)}</button>`;
+    }).join("");
+    dealerRow.querySelectorAll("[data-dealer]").forEach(b=>b.addEventListener("click",()=>{ setupDealer=+b.dataset.dealer; drawDealerRow(); }));
+  }
+  drawDealerRow();
   app.querySelectorAll("[data-name]").forEach(inp=>{
-    inp.addEventListener("input",ev=>{ setupNames[+inp.dataset.name]=ev.target.value; });
+    inp.addEventListener("input",ev=>{ setupNames[+inp.dataset.name]=ev.target.value; drawDealerRow(); });
   });
   app.querySelectorAll("[data-count]").forEach(b=>{
     b.addEventListener("click",()=>{
       setupCount=+b.dataset.count;
       app.querySelectorAll("#countRow .seg").forEach(x=>x.classList.toggle("on", +x.dataset.count===setupCount));
       app.querySelectorAll(".nameRow").forEach(r=>{ r.style.display = (+r.dataset.row < setupCount) ? "flex" : "none"; });
+      drawDealerRow();
     });
   });
   app.querySelectorAll("[data-rounds]").forEach(b=>{
@@ -183,6 +199,7 @@ function renderSetup(){
   app.querySelector("#startBtn").addEventListener("click",()=>{
     state.players = setupNames.slice(0,setupCount).map((n,i)=>({id:"p"+i, name:(n||"").trim()||("Player "+(i+1))}));
     state.maxRounds = setupRounds;
+    state.firstDealer = "p"+setupDealer;
     state.rounds = [];
     state.screen = "play";
     saveGame();
@@ -208,7 +225,9 @@ function renderBoard(){
       <header style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;">
         <div>
           <h1 class="disp" style="color:var(--ivory);font-size:28px;font-weight:800;letter-spacing:-.02em;">Scorecard</h1>
-          <p class="mono" style="color:#bcd2c7;font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--gold);">${esc(dealer.name)} deals</span>`:""}</p>
+          <p class="mono" style="color:#bcd2c7;font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · ${state.rounds.length===0
+            ? `<button id="dealerBtn" class="mono" style="background:transparent;border:none;border-bottom:1px dashed var(--gold);color:var(--gold);font-size:13px;cursor:pointer;padding:0;">${esc(dealer.name)} deals ✎</button>`
+            : `<span style="color:var(--gold);">${esc(dealer.name)} deals</span>`}`:""}</p>
         </div>
         <button class="btn" id="rulesBtn" style="background:rgba(244,239,227,.12);color:var(--ivory);font-size:13px;padding:8px 12px;">Rules</button>
       </header>
@@ -222,7 +241,7 @@ function renderBoard(){
           <li>The winner's joker <b>doubles the whole round</b> (×2); double joker is <b>×4</b>.</li>
           <li>Won by handing from a player? That player gets <b>+10</b>.</li>
           <li>A cheater scores <b>+50</b>; everyone else gets <b>0</b> that round.</li>
-          <li>The player with the <b>highest total deals</b> the next round.</li>
+          <li>You pick who <b>deals first</b>. After that, the player with the <b>highest total deals</b>.</li>
         </ul>
       </div>`:""}
 
@@ -320,6 +339,7 @@ function renderBoard(){
     });
   });
   app.querySelector("#newBtn").addEventListener("click",confirmNew);
+  const dealerBtn = app.querySelector("#dealerBtn"); if(dealerBtn) dealerBtn.addEventListener("click",pickDealer);
   app.querySelectorAll(".nameBtn").forEach(b=>b.addEventListener("click",()=>editName(b.dataset.edit)));
 }
 
@@ -358,12 +378,29 @@ function confirmNew(){
     ov.remove();
     confirmDialog("Are you sure? All current scores will be cleared and you'll go back to setup to pick new players.",
       "Cancel","Yes, new players",()=>{
-        setupNames=["","","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
+        setupNames=["","","","",""]; setupDealer=0; setupCount=state.players.length; setupRounds=state.maxRounds;
         wipeGame();
         state={screen:"setup",players:[],maxRounds:10,rounds:[]};
         render();
       });
   });
+}
+
+// Choose who deals the first round (only before any round is scored).
+function pickDealer(){
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(7,20,15,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;";
+  const cur = nextDealer(totals());
+  ov.innerHTML=`<div class="card pop" style="padding:20px;max-width:320px;width:100%;text-align:center;">
+    <p class="disp" style="font-weight:700;font-size:18px;margin-bottom:14px;">Who deals first?</p>
+    <div style="display:grid;gap:8px;">
+      ${state.players.map((p,i)=>`<button class="chip ${cur&&cur.id===p.id?"on":""}" data-pick="${p.id}" style="padding:11px 12px;font-size:15px;"><span style="color:${suitColor(i)};margin-right:6px;">${SUITS[i]}</span>${esc(p.name)}</button>`).join("")}
+    </div></div>`;
+  ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+  ov.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
+    state.firstDealer=b.dataset.pick; saveGame(); ov.remove(); renderBoard();
+  }));
 }
 
 // Start a fresh game with the same players and round count.
