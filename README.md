@@ -1,1 +1,44 @@
-# cardgame
+# Scorecard
+
+A phone-friendly scorekeeper for our card game. It's a single web page
+(`index.html`) with no install and no build step. Open it in any browser and
+start playing.
+
+## How to use
+
+1. Open `index.html`, or the hosted link if GitHub Pages is turned on
+   (`https://div1128.github.io/cardgame/`).
+2. Pick **2–5 players**, type their names, and choose **5 or 10 rounds**.
+3. Tap **Deal in**. After each round, tap **+ Score round**, mark the winner,
+   and enter everyone else's hand value.
+4. When the last round is scored, the winner and a few stats are shown.
+   Tap **Play again · same players** for a rematch with the same people.
+
+The game is saved in the browser, so closing or refreshing the page won't lose
+the scores.
+
+## Scoring rules
+
+**Lowest total wins.**
+
+- The round winner scores **−6**.
+- Everyone else scores their **hand value**.
+- If the winner finished with a joker, the whole round is doubled (**×2**).
+  A double joker makes it **×4**.
+- If the winner won off a card handed by another player, that player gets
+  **+10**.
+- If someone is caught **cheating**, they score **+50** and everyone else
+  scores **0** for that round.
+- The player with the **highest total deals** the next round. On a tie, the
+  one who scored more in the last round deals.
+
+## Editing during a game
+
+- Tap a player's name to rename them.
+- Tap a round in the history table to fix it, or use **Undo last**.
+- **New game** lets you restart with the same players or go back to setup.
+
+## Files
+
+- `index.html`: the whole app (HTML, CSS and JavaScript in one file).
+- `Cardgame.pdf`: an early design mockup of the setup screen.

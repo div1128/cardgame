@@ -48,9 +48,9 @@ body{
 <div id="app"></div>
 
 <script>
-const SUITS = ["♠","♥","♦","♣"];
-const suitColor = (i) => (i===1||i===2 ? "var(--red)" : "var(--ink)");
-const suitGlow  = (i) => (i===1||i===2 ? "#d98a8a" : "#cfe3d8");
+const SUITS = ["♠","♥","♦","♣","★"];
+const suitColor = (i) => (i===4 ? "#b8901c" : i===1||i===2 ? "var(--red)" : "var(--ink)");
+const suitGlow  = (i) => (i===4 ? "var(--gold)" : i===1||i===2 ? "#d98a8a" : "#cfe3d8");
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let state = { screen:"setup", players:[], maxRounds:10, rounds:[] };
@@ -65,7 +65,7 @@ function loadGame(){
     const raw=localStorage.getItem(LS_KEY);
     if(!raw) return;
     const g=JSON.parse(raw);
-    if(g && g.screen==="play" && Array.isArray(g.players) && g.players.length>=2 && g.players.length<=4 && Array.isArray(g.rounds)){
+    if(g && g.screen==="play" && Array.isArray(g.players) && g.players.length>=2 && g.players.length<=5 && Array.isArray(g.rounds)){
       state=g;
     }
   }catch(e){}
@@ -74,7 +74,7 @@ function wipeGame(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
 }
 // setup transient
-let setupNames = ["","","",""];
+let setupNames = ["","","","",""];
 let setupCount = 4;
 let setupRounds = 10;
 // round entry transient
@@ -107,6 +107,19 @@ function computeDeltas(players, e){
   });
   return {deltas:d, anyCheat};
 }
+// Next dealer = player with the highest total. Ties go to whoever scored
+// higher in the last round, then to the earlier player in seat order.
+function nextDealer(t){
+  const last = state.rounds[state.rounds.length-1];
+  let best = null;
+  state.players.forEach(p=>{
+    if(!best) { best=p; return; }
+    const d = t[p.id]-t[best.id];
+    const lastD = last ? (last.deltas[p.id]||0)-(last.deltas[best.id]||0) : 0;
+    if(d>0 || (d===0 && lastD>0)) best=p;
+  });
+  return best;
+}
 function totals(){
   const t={}; state.players.forEach(p=>t[p.id]=0);
   state.rounds.forEach(r=>state.players.forEach(p=>t[p.id]+=r.deltas[p.id]||0));
@@ -133,11 +146,11 @@ function renderSetup(){
       <div class="card" style="padding:20px;">
         <label class="disp" style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;">How many players</label>
         <div style="display:flex;gap:10px;margin-top:10px;" id="countRow">
-          ${[2,3,4].map(c=>`<button class="seg ${setupCount===c?"on":""}" data-count="${c}" style="flex:1;padding:11px 0;font-size:15px;">${c}</button>`).join("")}
+          ${[2,3,4,5].map(c=>`<button class="seg ${setupCount===c?"on":""}" data-count="${c}" style="flex:1;padding:11px 0;font-size:15px;">${c}</button>`).join("")}
         </div>
         <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a8372;margin-top:22px;">Players</label>
         <div style="display:grid;gap:10px;margin-top:10px;" id="nameRows">
-          ${[0,1,2,3].map(i=>`
+          ${[0,1,2,3,4].map(i=>`
             <div class="nameRow" data-row="${i}" style="display:${i<setupCount?"flex":"none"};align-items:center;gap:10px;">
               <span class="mono" style="width:22px;text-align:center;color:${suitColor(i)};font-size:18px;">${SUITS[i]}</span>
               <input class="input" data-name="${i}" style="font-family:Inter;font-size:16px;" maxlength="14" placeholder="Player ${i+1}" value="${esc(setupNames[i])}">
@@ -185,6 +198,7 @@ function renderBoard(){
   const ranked = [...state.players].sort((a,b)=>t[a.id]-t[b.id]);
   const lead = ranked.length ? t[ranked[0].id] : 0;
   const done = state.rounds.length >= state.maxRounds;
+  const dealer = done ? null : nextDealer(t);
   const animClass = boardAnimated ? "" : "pop";
   boardAnimated = true;
   const scrollY = window.scrollY;
@@ -194,7 +208,7 @@ function renderBoard(){
       <header style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;">
         <div>
           <h1 class="disp" style="color:var(--ivory);font-size:28px;font-weight:800;letter-spacing:-.02em;">Scorecard</h1>
-          <p class="mono" style="color:#bcd2c7;font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}</p>
+          <p class="mono" style="color:#bcd2c7;font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--gold);">${esc(dealer.name)} deals</span>`:""}</p>
         </div>
         <button class="btn" id="rulesBtn" style="background:rgba(244,239,227,.12);color:var(--ivory);font-size:13px;padding:8px 12px;">Rules</button>
       </header>
@@ -208,6 +222,7 @@ function renderBoard(){
           <li>The winner's joker <b>doubles the whole round</b> (×2); double joker is <b>×4</b>.</li>
           <li>Won by handing from a player? That player gets <b>+10</b>.</li>
           <li>A cheater scores <b>+50</b>; everyone else gets <b>0</b> that round.</li>
+          <li>The player with the <b>highest total deals</b> the next round.</li>
         </ul>
       </div>`:""}
 
@@ -250,6 +265,7 @@ function renderBoard(){
             <button class="disp nameBtn" data-edit="${p.id}" style="flex:1;text-align:left;background:transparent;border:none;cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);display:flex;align-items:center;gap:6px;">
               ${esc(p.name)} <span style="font-size:12px;color:#c3bba8;">✎</span>
             </button>
+            ${dealer && dealer.id===p.id ? `<span class="disp" title="Deals next round" style="font-size:11px;font-weight:700;color:#fff;background:var(--ink);padding:3px 8px;border-radius:20px;letter-spacing:.05em;">DEALS</span>`:""}
             ${isLead && !done ? `<span class="disp" style="font-size:11px;font-weight:700;color:#9a7b14;background:#fbf1cf;padding:3px 8px;border-radius:20px;letter-spacing:.05em;">LEAD</span>`:""}
             <span class="mono" style="font-size:26px;font-weight:700;min-width:56px;text-align:right;color:${t[p.id]<0?"#16734f":"var(--ink)"};">${t[p.id]}</span>
           </div>`;
@@ -294,7 +310,9 @@ function renderBoard(){
   window.scrollTo(0, scrollY);
   const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); });
   const add = app.querySelector("#addBtn"); if(add) add.addEventListener("click",()=>openRound());
-  const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",rematch);
+  const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",()=>confirmDialog(
+    "Start a new game with the same players? This game's scores will be cleared.",
+    "Cancel","Play again",rematch));
   app.querySelectorAll(".histRow").forEach(row=>{
     row.addEventListener("click",()=>{
       const ri=+row.dataset.ri;
@@ -334,7 +352,7 @@ function confirmNew(){
   ov.querySelector("#sameBtn").addEventListener("click",()=>{ ov.remove(); rematch(); });
   ov.querySelector("#resetBtn").addEventListener("click",()=>{
     ov.remove();
-    setupNames=["","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
+    setupNames=["","","","",""]; setupCount=state.players.length; setupRounds=state.maxRounds;
     wipeGame();
     state={screen:"setup",players:[],maxRounds:10,rounds:[]};
     render();
