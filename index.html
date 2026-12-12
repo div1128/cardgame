@@ -360,7 +360,9 @@ function renderBoard(){
   window.scrollTo(0, scrollY);
   animateBoard(beforeCards, beforeD, t);
   if(justFinished) celebrate();
-  const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); });
+  const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>confirmDialog(
+    `Undo round ${state.rounds.length}? Its scores will be removed.`,
+    "Cancel","Yes, undo",()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); }));
   const add = app.querySelector("#addBtn"); if(add) add.addEventListener("click",()=>openRound());
   const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",()=>confirmDialog(
     "Start a new game with the same players? This game's scores will be cleared.",
