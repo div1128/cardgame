@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scorecard">
@@ -12,8 +12,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <title>Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
 html{-webkit-text-size-adjust:100%;}
 button,input{touch-action:manipulation;}
@@ -23,7 +25,6 @@ body{overscroll-behavior:none;}
      (not #000) base, lighter "raised" surfaces, ~87% off-white text and
      softer, less saturated accents. Light uses an off-white page with white
      cards, near-black text and soft shadows. */
-  --felt:#0f3b2e;
 
   /* ---- dark (default) ---- */
   color-scheme:dark;
@@ -36,7 +37,7 @@ body{overscroll-behavior:none;}
   --glass:rgba(255,255,255,.07); --glass-line:rgba(255,255,255,.12);
   --bar:rgba(11,18,16,.92);
   --primary:#e8ede9; --on-primary:#0e1512;
-  --gold:#e0b44a; --on-accent:#1f1806; --accent:#e0b44a; --accent-text:#e6bd5c; --accent-soft:rgba(224,180,74,.16);
+  --on-accent:#1f1806; --accent:#e0b44a; --accent-text:#e6bd5c; --accent-soft:rgba(224,180,74,.16);
   --red:#ef6f6c; --pos:#5ccb8e; --won:#2c8a62;
   --scrim:rgba(0,0,0,.62); --disabled:#3a4540;
   --winner-bg:linear-gradient(180deg,#2a2415,#18201c);
@@ -53,7 +54,7 @@ body{overscroll-behavior:none;}
   --glass:rgba(15,59,46,.07); --glass-line:rgba(15,59,46,.18);
   --bar:rgba(242,243,239,.95);
   --primary:#0f3b2e; --on-primary:#ffffff;
-  --gold:#d4a72c; --on-accent:#2a2208; --accent:#d4a72c; --accent-text:#8a6a0c; --accent-soft:#fbf1cf;
+  --on-accent:#2a2208; --accent:#d4a72c; --accent-text:#8a6a0c; --accent-soft:#fbf1cf;
   --red:#c62828; --pos:#15803d; --won:#1f6b4f;
   --scrim:rgba(16,24,20,.45); --disabled:#d3d7d1;
   --winner-bg:linear-gradient(180deg,#fff7df,#ffffff);
@@ -72,7 +73,7 @@ body{
 .btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;border:none;border-radius:13px;cursor:pointer;transition:transform .22s cubic-bezier(.3,1.6,.5,1),filter .15s ease,box-shadow .15s ease;}
 /* press: quick squish; release: springs back with a small overshoot */
 .btn:active{transform:scale(.95);filter:brightness(.92);transition-duration:.06s;}
-.seg{border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);border-radius:10px;padding:12px 0;min-height:44px;font-weight:600;font-size:13px;cursor:pointer;transition:all .12s ease;font-family:'Inter';}
+.seg{border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);border-radius:10px;padding:12px 0;min-height:44px;font-weight:600;font-size:13px;cursor:pointer;transition:background .12s ease,color .12s ease,border-color .12s ease,transform .22s cubic-bezier(.3,1.6,.5,1);font-family:'Inter';}
 .seg.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary);}
 .seg.on.won{background:var(--won);border-color:var(--won);color:#fff;}
 .seg.on.cheat{background:var(--red);border-color:var(--red);color:#fff;}
@@ -85,13 +86,22 @@ body{
 .histRow{transition:background .15s ease;}
 .histRow:active{background:var(--surface-3);}
 .iconBtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--glass);color:var(--on-page);font-size:18px;border-radius:12px;}
-.btn:focus-visible,.seg:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
-.dealer{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;border:2px dashed var(--text-4);background:transparent;color:var(--text-4);cursor:pointer;padding:0;transition:all .12s ease;}
+.btn:focus-visible,.seg:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.dealer{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;border:2px dashed var(--text-4);background:transparent;color:var(--text-4);cursor:pointer;padding:0;transition:background .12s ease,color .12s ease,border-color .12s ease,transform .22s ease;}
 .dealer.on{border:2px solid var(--on-accent);background:var(--accent);color:var(--on-accent);box-shadow:0 2px 4px rgba(0,0,0,.25);}
 span.dealer{cursor:default;}
 button.dealer::after{content:"";position:absolute;inset:-8px;border-radius:50%;} /* 48px touch area */
 .dealer:active{transform:scale(.88);transition-duration:.06s;}
 .input{font-family:'Space Mono',monospace;font-size:18px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;background:var(--surface-2);color:var(--text);}
+.label{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);}
+.badge{font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:3px 8px;border-radius:20px;letter-spacing:.05em;}
+.overlay{position:fixed;inset:0;background:var(--scrim);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;}
+.dialog{padding:20px;max-width:320px;width:100%;text-align:center;}
+.dialog .btn{padding:12px 0;}
+.btn.secondary{background:var(--surface-3);color:var(--text);}
+.btn.primary{background:var(--primary);color:var(--on-primary);}
+.btn.gold{background:var(--accent);color:var(--on-accent);}
+.btn.danger{background:var(--red);color:#fff;}
 .input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .pop{animation:pop .18s ease both;}
@@ -114,7 +124,6 @@ button.dealer::after{content:"";position:absolute;inset:-8px;border-radius:50%;}
 // \uFE0E = draw as a plain symbol, not an emoji (iPhone)
 const SUITS = ["♠\uFE0E","♥\uFE0E","♦\uFE0E","♣\uFE0E","★\uFE0E"];
 const suitColor = (i) => (i===4 ? "var(--accent-text)" : i===1||i===2 ? "var(--red)" : "var(--text)");
-const suitGlow  = (i) => suitColor(i);
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let state = { screen:"setup", players:[], maxRounds:10, rounds:[] };
@@ -234,17 +243,17 @@ function renderSetup(){
       <div style="display:flex;justify-content:flex-end;margin-bottom:-36px;">${themeBtnHTML()}</div>
       <header style="text-align:center;margin:10px 0 22px;">
         <div style="display:flex;gap:6px;justify-content:center;font-size:13px;">
-          ${SUITS.map((s,i)=>`<span style="color:${suitGlow(i)};opacity:.85">${s}</span>`).join("")}
+          ${SUITS.map((s,i)=>`<span style="color:${suitColor(i)};opacity:.85">${s}</span>`).join("")}
         </div>
         <h1 class="disp" style="color:var(--on-page);font-size:42px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em;">Scorecard</h1>
         <p style="color:var(--on-page-muted);font-size:14px;">Keep the round score for your card game</p>
       </header>
       <div class="card" style="padding:20px;">
-        <label class="disp" style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);">How many players</label>
+        <label class="label">How many players</label>
         <div style="display:flex;gap:10px;margin-top:10px;" id="countRow">
           ${[2,3,4,5].map(c=>`<button class="seg ${setupCount===c?"on":""}" data-count="${c}" style="flex:1;padding:11px 0;font-size:15px;">${c}</button>`).join("")}
         </div>
-        <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin-top:22px;">Players</label>
+        <label class="label" style="margin-top:22px;">Players</label>
         <div style="display:grid;gap:10px;margin-top:10px;" id="nameRows">
           ${[0,1,2,3,4].map(i=>`
             <div class="nameRow" data-row="${i}" style="display:${i<setupCount?"flex":"none"};align-items:center;gap:10px;">
@@ -254,7 +263,7 @@ function renderSetup(){
             </div>`).join("")}
         </div>
         <p style="font-size:12px;color:var(--text-3);margin-top:8px;">Tap <span class="dealer on" style="width:18px;height:18px;font-size:10px;border-width:1.5px;vertical-align:middle;">D</span> to choose who deals first.</p>
-        <label class="disp" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin-top:22px;">Rounds</label>
+        <label class="label" style="margin-top:22px;">Rounds</label>
         <div style="display:flex;gap:10px;margin-top:10px;" id="roundRow">
           ${[5,10].map(r=>`<button class="seg ${setupRounds===r?"on":""}" data-rounds="${r}" style="flex:1;padding:12px 0;font-size:15px;">${r} rounds</button>`).join("")}
         </div>
@@ -305,6 +314,9 @@ function renderBoard(){
   const lead = ranked.length ? t[ranked[0].id] : 0;
   const done = state.rounds.length >= state.maxRounds;
   const dealer = done ? null : nextDealer(t);
+  const lastRound = state.rounds[state.rounds.length-1];
+  // During play, only highlight a single clear leader (not a tie, not before round 1).
+  const soloLead = state.rounds.length>0 && state.players.filter(x=>t[x.id]===lead).length===1;
   const animClass = boardAnimated ? "" : "pop";
   boardAnimated = true;
   const scrollY = window.scrollY;
@@ -360,12 +372,12 @@ function renderBoard(){
         const byWorst=[...state.players].sort((a,b)=>best[b.id]-best[a.id])[0];
         const cheater=[...state.players].filter(p=>cheats[p.id]>0).sort((a,b)=>cheats[b.id]-cheats[a.id])[0];
         return `
-      <div class="card winnerBox ${justFinished?"celebrate":animClass}" style="padding:18px;margin-bottom:14px;text-align:center;background:var(--winner-bg);border:2px solid var(--gold);">
+      <div class="card winnerBox ${justFinished?"celebrate":animClass}" style="padding:18px;margin-bottom:14px;text-align:center;background:var(--winner-bg);border:2px solid var(--accent);">
         <span class="trophy" aria-hidden="true">🏆</span>
         <p class="disp" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-top:4px;">Winner</p>
         <p class="disp winnerName" style="font-size:30px;font-weight:800;margin:4px 0 2px;">${esc(ranked[0].name)}</p>
         <p class="mono" style="color:var(--text-2);">${lead} ${Math.abs(lead)===1?"point":"points"}</p>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--gold);display:grid;gap:5px;font-size:13px;color:var(--text-2);text-align:left;">
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--accent);display:grid;gap:5px;font-size:13px;color:var(--text-2);text-align:left;">
           <div>🏆 Most round wins: <b>${esc(byWins.name)}</b> (${wins[byWins.id]})</div>
           <div>💥 Worst single round: <b>${esc(byWorst.name)}</b> (+${best[byWorst.id]})</div>
           ${cheater?`<div>🃏 Caught cheating: <b>${esc(cheater.name)}</b> (${cheats[cheater.id]}×)</div>`:""}
@@ -374,13 +386,10 @@ function renderBoard(){
 
       <div style="display:grid;gap:10px;">
         ${ranked.map((p,idx)=>{
-          // During play, only highlight a single clear leader (not a tie, not before round 1).
-          const soloLead = state.rounds.length>0 && state.players.filter(x=>t[x.id]===lead).length===1;
           const isLead = t[p.id]===lead && (done || soloLead);
-          const lastRound = state.rounds[state.rounds.length-1];
           const lastD = lastRound ? (lastRound.deltas[p.id]||0) : null;
           const orig = state.players.findIndex(x=>x.id===p.id);
-          return `<div class="card pcard" data-pid="${p.id}" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--gold)":"transparent"};">
+          return `<div class="card pcard" data-pid="${p.id}" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--accent)":"transparent"};">
             <span class="mono" style="font-size:15px;color:var(--text-3);width:18px;">${idx+1}</span>
             <span style="flex:none;width:24px;text-align:center;font-size:20px;line-height:1;color:${suitColor(orig)};">${SUITS[orig]}</span>
             <button class="disp nameBtn" data-edit="${p.id}" style="flex:1;min-width:0;min-height:44px;padding:6px 0;text-align:left;background:transparent;border:none;cursor:pointer;font-weight:700;font-size:18px;color:var(--text);display:flex;align-items:center;gap:6px;">
@@ -389,7 +398,7 @@ function renderBoard(){
             ${!dealer ? "" : state.rounds.length===0
               ? `<button class="dealer ${dealer.id===p.id?"on":""}" data-firstdealer="${p.id}" title="Deals first" aria-label="${esc(p.name)} deals first">D</button>`
               : dealer.id===p.id ? `<span class="dealer on" title="Deals next round">D</span>` : ""}
-            ${isLead && !done ? `<span class="disp" style="font-size:11px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:3px 8px;border-radius:20px;letter-spacing:.05em;">LEAD</span>`:""}
+            ${isLead && !done ? `<span class="badge">LEAD</span>`:""}
             <div style="min-width:56px;text-align:right;line-height:1.05;">
               <div class="mono total" data-pid="${p.id}" style="font-size:26px;font-weight:700;color:${t[p.id]<0?"var(--pos)":"var(--text)"};">${t[p.id]}</div>
               ${lastD!==null?`<div class="mono" title="Last round" style="font-size:12px;margin-top:2px;color:${lastD<0?"var(--pos)":lastD>=50?"var(--red)":"var(--text-3)"};">${lastD>0?"+":""}${lastD}</div>`:""}
@@ -427,8 +436,8 @@ function renderBoard(){
 
     <div style="position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bar) 40%);display:flex;justify-content:center;">
       ${!done
-        ? `<button class="btn" id="addBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--gold);color:var(--on-accent);font-size:18px;">+ Score round ${state.rounds.length+1}</button>`
-        : `<button class="btn" id="rematchBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--gold);color:var(--on-accent);font-size:18px;">↻ Play again · same players</button>`}
+        ? `<button class="btn" id="addBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--accent);color:var(--on-accent);font-size:18px;">+ Score round ${state.rounds.length+1}</button>`
+        : `<button class="btn" id="rematchBtn" style="width:100%;max-width:480px;padding:16px 0;background:var(--accent);color:var(--on-accent);font-size:18px;">↻ Play again · same players</button>`}
     </div>
   `;
 
@@ -463,40 +472,32 @@ function editName(id){
   inp.className="input"; inp.value=p.name; inp.maxLength=14;
   inp.style.cssText="flex:1;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;padding:6px 10px;";
   btn.replaceWith(inp); inp.focus(); inp.select();
-  const commit=()=>{ const nm=inp.value.trim().slice(0,14)||p.name; p.name=nm; saveGame(); renderBoard(); };
-  inp.addEventListener("blur",commit);
-  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") commit(); });
+  let finished=false;
+  const finish=(keep)=>{
+    if(finished) return; finished=true;           // Enter/Esc re-render, which also fires blur
+    if(keep){ p.name=inp.value.trim().slice(0,14)||p.name; saveGame(); }
+    renderBoard();
+  };
+  inp.addEventListener("blur",()=>finish(true));
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") finish(true); else if(e.key==="Escape") finish(false); });
 }
 
 function confirmNew(){
-  const ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;background:var(--scrim);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;";
-  ov.innerHTML=`<div class="card pop" style="padding:22px;max-width:320px;text-align:center;">
-    <p class="disp" style="font-weight:700;font-size:18px;margin-bottom:6px;">Start a new game?</p>
-    <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;">This clears the current scores.</p>
-    <div style="display:grid;gap:10px;">
-      <button class="btn" id="sameBtn" style="padding:12px 0;background:var(--gold);color:var(--on-accent);">Same players</button>
-      <button class="btn" id="resetBtn" style="padding:12px 0;background:var(--red);color:#fff;">New players</button>
-      <button class="btn" id="keepBtn" style="padding:12px 0;background:var(--surface-3);color:var(--text);">${state.rounds.length>=state.maxRounds?"Cancel":"Keep playing"}</button>
-    </div></div>`;
-  ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
-  document.body.appendChild(ov);
-  ov.querySelector("#keepBtn").addEventListener("click",()=>ov.remove());
-  ov.querySelector("#sameBtn").addEventListener("click",()=>{
-    ov.remove();
-    confirmDialog("Are you sure? All current scores will be cleared and a new game starts with the same players.",
-      "Cancel","Yes, restart",rematch);
-  });
-  ov.querySelector("#resetBtn").addEventListener("click",()=>{
-    ov.remove();
-    confirmDialog("Are you sure? All current scores will be cleared and you'll go back to setup to pick new players.",
-      "Cancel","Yes, new players",()=>{
-        setupNames=["","","","",""]; setupDealer=0; setupCount=state.players.length; setupRounds=state.maxRounds;
-        wipeGame();
-        state={screen:"setup",players:[],maxRounds:10,rounds:[]};
-        render();
-      });
-  });
+  showDialog({title:"Start a new game?", msg:"This clears the current scores.", stacked:true, buttons:[
+    {label:"Same players", kind:"gold", onClick:()=>confirmDialog(
+      "Are you sure? All current scores will be cleared and a new game starts with the same players.",
+      "Cancel","Yes, restart",rematch)},
+    {label:"New players", kind:"danger", onClick:()=>confirmDialog(
+      "Are you sure? All current scores will be cleared and you'll go back to setup to pick new players.",
+      "Cancel","Yes, new players",newPlayers)},
+    {label: state.rounds.length>=state.maxRounds ? "Cancel" : "Keep playing"},
+  ]});
+}
+function newPlayers(){
+  setupNames=["","","","",""]; setupDealer=0; setupCount=state.players.length; setupRounds=state.maxRounds;
+  wipeGame();
+  state={screen:"setup",players:[],maxRounds:10,rounds:[]};
+  render();
 }
 
 // ---------- animations ----------
@@ -557,7 +558,7 @@ function celebrate(){
   const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio||1);
   const W = innerWidth, H = innerHeight;
   cv.width = W*dpr; cv.height = H*dpr; ctx.scale(dpr,dpr);
-  const colors = ["#cda434","#f4efe3","#b22a2a","#e9c86a","var(--pos)","#ffffff"];
+  const colors = ["#cda434","#f4efe3","#b22a2a","#e9c86a","#2c8a62","#ffffff"];
   const glyphs = ["♠","♥","♦","♣","★"];
   const parts = [];
   for(let i=0;i<170;i++){
@@ -597,6 +598,7 @@ function rematch(){
 
 // ---------- round entry ----------
 let editIndex=null; // null = new round, number = editing that round
+let lockedScrollY=0; // page scroll position while the round screen is open
 function openRound(idx=null){
   editIndex=(typeof idx==="number")?idx:null;
   entry={};
@@ -624,9 +626,9 @@ function openRound(idx=null){
       <button class="btn" id="saveBtn" style="width:100%;padding:13px 0;font-size:16px;color:var(--on-primary);"></button>
     </div>`;
   document.body.appendChild(ov);
-  document.body.style.overflow="hidden";
-  document.body.style.position="fixed";
-  document.body.style.width="100%";
+  // Lock the page behind the overlay without losing the scroll position.
+  lockedScrollY = window.scrollY;
+  Object.assign(document.body.style,{overflow:"hidden",position:"fixed",width:"100%",top:`-${lockedScrollY}px`});
 
   const list=ov.querySelector("#list");
   state.players.forEach((p,i)=>{
@@ -657,9 +659,8 @@ function openRound(idx=null){
 }
 function closeRound(){
   const ov=document.getElementById("roundOverlay"); if(ov) ov.remove();
-  document.body.style.overflow="";
-  document.body.style.position="";
-  document.body.style.width="";
+  Object.assign(document.body.style,{overflow:"",position:"",width:"",top:""});
+  window.scrollTo(0, lockedScrollY);
   entry=null;
   editIndex=null;
 }
@@ -683,7 +684,6 @@ function setStatus(id,status){
   const tapped=document.getElementById("block-"+id);
   if(tapped) requestAnimationFrame(()=>tapped.scrollIntoView({block:"nearest",behavior:"smooth"}));
 }
-function setField(id,field,val){ entry[id][field]=val; }
 
 function anyCheatNow(){ return state.players.some(p=>entry[p.id].status==="cheat"); }
 
@@ -810,18 +810,30 @@ function commitRound(deltas){
   closeRound();
   renderBoard();
 }
-function confirmDialog(msg,noLabel,yesLabel,onYes){
+// Generic popup. buttons: [{label, kind:"primary|secondary|gold|danger", onClick}]
+// A button without onClick just closes it. Tapping outside or pressing Esc closes it too.
+function showDialog({title="", msg="", buttons, stacked=false}){
   const ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;background:var(--scrim);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;";
-  ov.innerHTML=`<div class="card pop" style="padding:20px;max-width:320px;text-align:center;">
+  ov.className="overlay";
+  ov.innerHTML=`<div class="card pop dialog" role="dialog" aria-modal="true">
+    ${title?`<p class="disp" style="font-weight:700;font-size:18px;margin-bottom:6px;">${title}</p>`:""}
     <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;line-height:1.5;">${msg}</p>
-    <div style="display:flex;gap:10px;">
-      <button class="btn" data-no style="flex:1;padding:12px 0;background:var(--surface-3);color:var(--text);">${noLabel}</button>
-      <button class="btn" data-yes style="flex:1;padding:12px 0;background:var(--primary);color:var(--on-primary);">${yesLabel}</button>
+    <div style="display:${stacked?"grid":"flex"};gap:10px;">
+      ${buttons.map((b,i)=>`<button class="btn ${b.kind||"secondary"}" data-i="${i}" style="flex:1;">${b.label}</button>`).join("")}
     </div></div>`;
+  const close=()=>{ ov.remove(); document.removeEventListener("keydown",onKey); };
+  const onKey=e=>{ if(e.key==="Escape") close(); };
+  ov.addEventListener("click",e=>{
+    if(e.target===ov) return close();
+    const b=e.target.closest("[data-i]"); if(!b) return;
+    close(); const fn=buttons[+b.dataset.i].onClick; if(fn) fn();
+  });
+  document.addEventListener("keydown",onKey);
   document.body.appendChild(ov);
-  ov.querySelector("[data-no]").addEventListener("click",()=>ov.remove());
-  ov.querySelector("[data-yes]").addEventListener("click",()=>{ ov.remove(); onYes(); });
+  ov.querySelector('[data-i="0"]').focus({preventScroll:true}); // focus the safe choice
+}
+function confirmDialog(msg,noLabel,yesLabel,onYes){
+  showDialog({msg, buttons:[{label:noLabel},{label:yesLabel,kind:"primary",onClick:onYes}]});
 }
 
 document.addEventListener("pointerdown",e=>{
