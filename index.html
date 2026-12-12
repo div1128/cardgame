@@ -67,7 +67,8 @@ span.dealer{cursor:default;}
 <div id="app"></div>
 
 <script>
-const SUITS = ["♠","♥","♦","♣","★"];
+// \uFE0E = draw as a plain symbol, not an emoji (iPhone)
+const SUITS = ["♠\uFE0E","♥\uFE0E","♦\uFE0E","♣\uFE0E","★\uFE0E"];
 const suitColor = (i) => (i===4 ? "#b8901c" : i===1||i===2 ? "var(--red)" : "var(--ink)");
 const suitGlow  = (i) => (i===4 ? "var(--gold)" : i===1||i===2 ? "#d98a8a" : "#cfe3d8");
 const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -325,13 +326,13 @@ function renderBoard(){
       <div style="margin-top:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span class="disp" style="color:#bcd2c7;font-size:12px;text-transform:uppercase;letter-spacing:.1em;">History · tap a round to edit</span>
-          <button class="btn" id="undoBtn" style="background:transparent;color:#bcd2c7;font-size:13px;">↩ Undo last</button>
+          <button class="btn" id="undoBtn" style="background:transparent;color:#bcd2c7;font-size:13px;">↩&#xFE0E; Undo last</button>
         </div>
         <div class="card" style="margin-top:8px;padding:6px 4px;overflow-x:auto;">
           <table class="mono" style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead><tr style="color:#aaa291;">
               <th style="text-align:left;padding:6px 8px;">R</th>
-              ${state.players.map((p,i)=>`<th style="padding:6px 6px;text-align:right;font-weight:600;"><span style="color:${suitColor(i)};">${SUITS[i]}</span> <span style="display:inline-block;max-width:${state.players.length>=5?46:state.players.length===4?58:80}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-family:Inter;font-size:11px;color:#6b6552;">${esc(p.name)}</span></th>`).join("")}
+              ${state.players.map((p,i)=>`<th style="padding:6px 6px;text-align:right;font-weight:600;"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;line-height:1;"><span style="color:${suitColor(i)};font-size:13px;">${SUITS[i]}</span><span style="display:inline-block;max-width:${state.players.length>=5?46:state.players.length===4?58:80}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Inter;font-size:11px;color:#6b6552;">${esc(p.name)}</span></span></th>`).join("")}
               <th></th>
             </tr></thead>
             <tbody>
