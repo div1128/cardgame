@@ -917,8 +917,26 @@ document.addEventListener("pointerdown",e=>{
 loadGame();
 render();
 // Offline mode: save a copy of the app on the phone (needs http/https, not file://).
+// When a new version is released while the app is open, offer to reload into it.
 if("serviceWorker" in navigator && location.protocol!=="file:"){
-  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  const hadVersion = !!navigator.serviceWorker.controller; // false on the very first visit
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadVersion) offerUpdate(); });
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
+    const check=()=>reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
+    setInterval(check, 30*60*1000);
+  }).catch(()=>{}));
+}
+let updateOffered=false;
+function offerUpdate(){
+  if(updateOffered) return;
+  // Don't interrupt: wait until no popup, round screen or rename box is open.
+  const busy = document.querySelector(".overlay") || document.getElementById("roundOverlay") || document.activeElement?.tagName==="INPUT";
+  if(busy) return setTimeout(offerUpdate,1000);
+  updateOffered=true;
+  showDialog({icon:"↑", title:"Update available",
+    msg:"A new version of Scorecard is ready. Your game and scores are kept.",
+    buttons:[{label:"Later"},{label:"Update now",kind:"gold",onClick:()=>location.reload()}]});
 }
 </script>
 </body>

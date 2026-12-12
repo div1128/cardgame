@@ -5,8 +5,9 @@
 // network takes longer than 3 seconds, the copy saved on the phone is used.
 // Fonts rarely change, so they come from the saved copy first.
 //
-// Bump VERSION when releasing a change: the phone then deletes the old copy.
-const VERSION = "v1";
+// Bump VERSION when releasing a change: the phone then deletes the old copy,
+// and anyone with the app open gets an "Update available" popup.
+const VERSION = "v2";
 const CACHE = "scorecard-" + VERSION;
 const APP_FILES = [
   "./",
