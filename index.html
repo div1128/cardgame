@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scorecard">
+<meta name="theme-color" content="#0f3b2e">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>Scorecard</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
@@ -274,7 +280,11 @@ function renderBoard(){
 
       <div style="display:grid;gap:10px;">
         ${ranked.map((p,idx)=>{
-          const isLead = t[p.id]===lead;
+          // During play, only highlight a single clear leader (not a tie, not before round 1).
+          const soloLead = state.rounds.length>0 && state.players.filter(x=>t[x.id]===lead).length===1;
+          const isLead = t[p.id]===lead && (done || soloLead);
+          const lastRound = state.rounds[state.rounds.length-1];
+          const lastD = lastRound ? (lastRound.deltas[p.id]||0) : null;
           const orig = state.players.findIndex(x=>x.id===p.id);
           return `<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--gold)":"transparent"};">
             <span class="mono" style="font-size:15px;color:#aaa291;width:18px;">${idx+1}</span>
@@ -286,7 +296,10 @@ function renderBoard(){
               ? `<button class="dealer ${dealer.id===p.id?"on":""}" data-firstdealer="${p.id}" title="Deals first" aria-label="${esc(p.name)} deals first">D</button>`
               : dealer.id===p.id ? `<span class="dealer on" title="Deals next round">D</span>` : ""}
             ${isLead && !done ? `<span class="disp" style="font-size:11px;font-weight:700;color:#9a7b14;background:#fbf1cf;padding:3px 8px;border-radius:20px;letter-spacing:.05em;">LEAD</span>`:""}
-            <span class="mono" style="font-size:26px;font-weight:700;min-width:56px;text-align:right;color:${t[p.id]<0?"#16734f":"var(--ink)"};">${t[p.id]}</span>
+            <div style="min-width:56px;text-align:right;line-height:1.05;">
+              <div class="mono" style="font-size:26px;font-weight:700;color:${t[p.id]<0?"#16734f":"var(--ink)"};">${t[p.id]}</div>
+              ${lastD!==null?`<div class="mono" title="Last round" style="font-size:12px;margin-top:2px;color:${lastD<0?"#16734f":lastD>=50?"var(--red)":"#9a9381"};">${lastD>0?"+":""}${lastD}</div>`:""}
+            </div>
           </div>`;
         }).join("")}
       </div>
@@ -301,7 +314,7 @@ function renderBoard(){
           <table class="mono" style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead><tr style="color:#aaa291;">
               <th style="text-align:left;padding:6px 8px;">R</th>
-              ${state.players.map((p,i)=>`<th style="padding:6px 8px;text-align:right;color:${suitColor(i)};">${SUITS[i]}</th>`).join("")}
+              ${state.players.map((p,i)=>`<th style="padding:6px 6px;text-align:right;font-weight:600;"><span style="color:${suitColor(i)};">${SUITS[i]}</span> <span style="display:inline-block;max-width:${state.players.length>=5?46:state.players.length===4?58:80}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-family:Inter;font-size:11px;color:#6b6552;">${esc(p.name)}</span></th>`).join("")}
               <th></th>
             </tr></thead>
             <tbody>
