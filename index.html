@@ -51,7 +51,16 @@ span.dealer{cursor:default;}
 .input:focus{outline:2px solid var(--felt);border-color:var(--felt);}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .pop{animation:pop .18s ease both;}
-@media (prefers-reduced-motion: reduce){.pop{animation:none}}
+@keyframes trophy{0%{transform:scale(.2) rotate(-25deg);opacity:0}55%{transform:scale(1.25) rotate(8deg);opacity:1}75%{transform:scale(.92) rotate(-4deg)}100%{transform:none}}
+@keyframes winnerIn{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
+@keyframes shine{0%{background-position:-150% 0}100%{background-position:250% 0}}
+@keyframes bump{0%{transform:none}40%{transform:scale(1.18)}100%{transform:none}}
+.trophy{display:inline-block;font-size:46px;line-height:1;filter:drop-shadow(0 4px 6px rgba(154,123,20,.35));}
+.celebrate .trophy{animation:trophy .9s cubic-bezier(.2,.9,.3,1.3) both;}
+.celebrate.winnerBox{animation:winnerIn .6s cubic-bezier(.2,.9,.3,1.2) both;}
+.celebrate .winnerName{background:linear-gradient(100deg,var(--ink) 40%,#cda434 50%,var(--ink) 60%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s ease .5s 2;}
+.total.bump{animation:bump .45s ease;}
+@media (prefers-reduced-motion: reduce){.pop,.celebrate .trophy,.celebrate.winnerBox,.celebrate .winnerName,.total.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -225,6 +234,13 @@ function renderBoard(){
   const animClass = boardAnimated ? "" : "pop";
   boardAnimated = true;
   const scrollY = window.scrollY;
+  const justFinished = done && wasDone===false;
+  wasDone = done;
+  // remember where cards and the D were, so we can animate the move
+  const beforeCards = {};
+  app.querySelectorAll(".pcard").forEach(c=>{ beforeCards[c.dataset.pid]=c.getBoundingClientRect(); });
+  const dEl = app.querySelector(".pcard .dealer.on");
+  const beforeD = dEl ? dEl.getBoundingClientRect() : null;
 
   app.innerHTML = `
     <div class="${animClass}">
@@ -267,9 +283,10 @@ function renderBoard(){
         const byWorst=[...state.players].sort((a,b)=>best[b.id]-best[a.id])[0];
         const cheater=[...state.players].filter(p=>cheats[p.id]>0).sort((a,b)=>cheats[b.id]-cheats[a.id])[0];
         return `
-      <div class="card pop" style="padding:18px;margin-bottom:14px;text-align:center;background:linear-gradient(180deg,#fff7df,#f4efe3);border:2px solid var(--gold);">
-        <p class="disp" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9a7b14;">Winner</p>
-        <p class="disp" style="font-size:30px;font-weight:800;margin:4px 0 2px;">${esc(ranked[0].name)}</p>
+      <div class="card winnerBox ${justFinished?"celebrate":animClass}" style="padding:18px;margin-bottom:14px;text-align:center;background:linear-gradient(180deg,#fff7df,#f4efe3);border:2px solid var(--gold);">
+        <span class="trophy" aria-hidden="true">🏆</span>
+        <p class="disp" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9a7b14;margin-top:4px;">Winner</p>
+        <p class="disp winnerName" style="font-size:30px;font-weight:800;margin:4px 0 2px;">${esc(ranked[0].name)}</p>
         <p class="mono" style="color:#6b6552;">${lead} points</p>
         <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--gold);display:grid;gap:5px;font-size:13px;color:#6b6552;text-align:left;">
           <div>🏆 Most round wins: <b>${esc(byWins.name)}</b> (${wins[byWins.id]})</div>
@@ -286,7 +303,7 @@ function renderBoard(){
           const lastRound = state.rounds[state.rounds.length-1];
           const lastD = lastRound ? (lastRound.deltas[p.id]||0) : null;
           const orig = state.players.findIndex(x=>x.id===p.id);
-          return `<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--gold)":"transparent"};">
+          return `<div class="card pcard" data-pid="${p.id}" style="padding:14px 16px;display:flex;align-items:center;gap:14px;border:2px solid ${isLead?"var(--gold)":"transparent"};">
             <span class="mono" style="font-size:15px;color:#aaa291;width:18px;">${idx+1}</span>
             <span style="font-size:20px;color:${suitColor(orig)};">${SUITS[orig]}</span>
             <button class="disp nameBtn" data-edit="${p.id}" style="flex:1;text-align:left;background:transparent;border:none;cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);display:flex;align-items:center;gap:6px;">
@@ -297,7 +314,7 @@ function renderBoard(){
               : dealer.id===p.id ? `<span class="dealer on" title="Deals next round">D</span>` : ""}
             ${isLead && !done ? `<span class="disp" style="font-size:11px;font-weight:700;color:#9a7b14;background:#fbf1cf;padding:3px 8px;border-radius:20px;letter-spacing:.05em;">LEAD</span>`:""}
             <div style="min-width:56px;text-align:right;line-height:1.05;">
-              <div class="mono" style="font-size:26px;font-weight:700;color:${t[p.id]<0?"#16734f":"var(--ink)"};">${t[p.id]}</div>
+              <div class="mono total" data-pid="${p.id}" style="font-size:26px;font-weight:700;color:${t[p.id]<0?"#16734f":"var(--ink)"};">${t[p.id]}</div>
               ${lastD!==null?`<div class="mono" title="Last round" style="font-size:12px;margin-top:2px;color:${lastD<0?"#16734f":lastD>=50?"var(--red)":"#9a9381"};">${lastD>0?"+":""}${lastD}</div>`:""}
             </div>
           </div>`;
@@ -340,6 +357,8 @@ function renderBoard(){
 
   app.querySelector("#rulesBtn").addEventListener("click",()=>{ showRules=!showRules; renderBoard(); });
   window.scrollTo(0, scrollY);
+  animateBoard(beforeCards, beforeD, t);
+  if(justFinished) celebrate();
   const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); });
   const add = app.querySelector("#addBtn"); if(add) add.addEventListener("click",()=>openRound());
   const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",()=>confirmDialog(
@@ -399,6 +418,92 @@ function confirmNew(){
         render();
       });
   });
+}
+
+// ---------- animations ----------
+let prevTotals = null; // totals shown last time, for the count-up
+let wasDone = null;    // was the game finished on the last render (null = first render)
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function animateBoard(beforeCards, beforeD, t){
+  const old = prevTotals; prevTotals = {...t};
+  if(reduceMotion()) return;
+  // Measure everything first, then apply transforms (FLIP).
+  const cards = [...app.querySelectorAll(".pcard")];
+  const now = cards.map(c=>c.getBoundingClientRect());
+  const dEl = app.querySelector(".pcard .dealer.on");
+  const dNow = dEl ? dEl.getBoundingClientRect() : null;
+  let dCardDy = 0;
+  cards.forEach((c,i)=>{
+    const b = beforeCards[c.dataset.pid]; if(!b) return;
+    const dy = b.top - now[i].top;
+    if(dEl && c.contains(dEl)) dCardDy = dy;
+    if(Math.abs(dy)<1) return;
+    c.style.transition="none"; c.style.transform=`translateY(${dy}px)`; c.style.position="relative"; c.style.zIndex= dy>0 ? 2 : 1;
+  });
+  let dMoved = false;
+  if(dEl && beforeD && dNow){
+    const dx = beforeD.left - dNow.left, dy = beforeD.top - dNow.top - dCardDy;
+    if(Math.abs(dx)>1 || Math.abs(dy)>1){
+      dMoved = true;
+      dEl.style.transition="none"; dEl.style.transform=`translate(${dx}px,${dy}px)`; dEl.style.position="relative"; dEl.style.zIndex=5;
+    }
+  }
+  void document.body.offsetHeight; // apply the start positions
+  cards.forEach(c=>{ if(c.style.transform){ c.style.transition="transform .55s cubic-bezier(.2,.8,.2,1)"; c.style.transform=""; } });
+  if(dMoved){ dEl.style.transition="transform .7s cubic-bezier(.3,.9,.3,1.15)"; dEl.style.transform=""; }
+  // Count totals up/down from their previous value.
+  if(!old) return;
+  app.querySelectorAll(".total").forEach(el=>{
+    const id = el.dataset.pid, from = old[id], to = t[id];
+    if(from===undefined || from===to) return;
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    const start = performance.now(), dur = 650;
+    const step = (ts)=>{
+      const k = Math.min(1,(ts-start)/dur), e = 1-Math.pow(1-k,3);
+      el.textContent = Math.round(from + (to-from)*e);
+      if(k<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// Confetti burst for the winner (canvas, no libraries).
+function celebrate(){
+  try{ navigator.vibrate && navigator.vibrate([40,60,40]); }catch(e){}
+  if(reduceMotion()) return;
+  const cv = document.createElement("canvas");
+  cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80;";
+  document.body.appendChild(cv);
+  const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio||1);
+  const W = innerWidth, H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; ctx.scale(dpr,dpr);
+  const colors = ["#cda434","#f4efe3","#b22a2a","#e9c86a","#16734f","#ffffff"];
+  const glyphs = ["♠","♥","♦","♣","★"];
+  const parts = [];
+  for(let i=0;i<170;i++){
+    const fromLeft = i%2===0;
+    parts.push({
+      x: fromLeft ? -10 : W+10, y: H*0.55 + Math.random()*H*0.2,
+      vx: (fromLeft?1:-1)*(4+Math.random()*7), vy: -(9+Math.random()*9),
+      r: 4+Math.random()*5, rot: Math.random()*6, vr: (Math.random()-.5)*0.4,
+      c: colors[i%colors.length], g: i%9===0 ? glyphs[i%glyphs.length] : null
+    });
+  }
+  const start = performance.now();
+  (function frame(ts){
+    const el = ts-start;
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, el-2600)/900);
+      if(p.g){ ctx.fillStyle = p.g==="♥"||p.g==="♦" ? "#b22a2a" : p.g==="★" ? "#cda434" : "#f4efe3"; ctx.font="bold 20px serif"; ctx.fillText(p.g,-6,6); }
+      else { ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); }
+      ctx.restore();
+    });
+    if(el<3500) requestAnimationFrame(frame); else cv.remove();
+  })(start);
 }
 
 // Start a fresh game with the same players and round count.
