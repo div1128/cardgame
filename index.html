@@ -95,9 +95,37 @@ button.dealer::after{content:"";position:absolute;inset:-8px;border-radius:50%;}
 .input{font-family:'Space Mono',monospace;font-size:18px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;background:var(--surface-2);color:var(--text);}
 .label{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);}
 .badge{font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:3px 8px;border-radius:20px;letter-spacing:.05em;}
-.overlay{position:fixed;inset:0;background:var(--scrim);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;}
-.dialog{padding:20px;max-width:320px;width:100%;text-align:center;}
-.dialog .btn{padding:12px 0;}
+.overlay{position:fixed;inset:0;background:var(--scrim);z-index:70;display:flex;align-items:flex-end;justify-content:center;touch-action:none;overscroll-behavior:contain;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .2s ease both;}
+.sheet{position:relative;width:100%;max-width:480px;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:26px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;animation:sheetUp .34s cubic-bezier(.2,.9,.3,1.08) both;}
+.sheet::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line);}
+.overlay.closing{animation:fadeOut .2s ease both;}
+.overlay.closing .sheet{animation:sheetDown .2s ease-in both;}
+@media (min-width:560px){.overlay{align-items:center;padding:20px;}.sheet{max-width:360px;border-radius:24px;padding-bottom:20px;}.sheet::before{display:none;}}
+.sheetBody.swap{animation:swapIn .22s ease both;}
+.dIcon{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;font-family:'Bricolage Grotesque',sans-serif;background:var(--accent-soft);color:var(--accent-text);}
+.dIcon.danger{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);}
+.dIcon.info{background:var(--surface-3);color:var(--text-2);}
+.dTitle{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;color:var(--text);margin-bottom:6px;}
+.dMsg{font-size:15px;color:var(--text-2);line-height:1.5;margin:0 auto 20px;max-width:320px;}
+.dMsg b{color:var(--text);}
+.dBtns{display:flex;gap:10px;}
+.dBtns .btn{flex:1;min-height:50px;font-size:16px;}
+.opts{display:grid;gap:10px;margin-bottom:12px;}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);text-align:left;font-family:'Inter',sans-serif;cursor:pointer;transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .12s ease;}
+.opt:active{transform:scale(.97);background:var(--surface-3);transition-duration:.06s;}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.opt .oi{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;background:var(--accent-soft);color:var(--accent-text);}
+.opt.danger .oi{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);}
+.opt .ot{flex:1;min-width:0;}
+.opt .ot b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700;}
+.opt .ot span{display:block;font-size:13px;color:var(--text-3);margin-top:2px;}
+.opt .chev{color:var(--text-4);font-size:22px;line-height:1;}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes swapIn{from{opacity:0;transform:translateX(16px)}}
+@media (min-width:560px){@keyframes sheetUp{from{opacity:0;transform:scale(.92)}}@keyframes sheetDown{to{opacity:0;transform:scale(.95)}}}
 .btn.secondary{background:var(--surface-3);color:var(--text);}
 .btn.primary{background:var(--primary);color:var(--on-primary);}
 .btn.gold{background:var(--accent);color:var(--on-accent);}
@@ -114,7 +142,7 @@ button.dealer::after{content:"";position:absolute;inset:-8px;border-radius:50%;}
 .celebrate.winnerBox{animation:winnerIn .6s cubic-bezier(.2,.9,.3,1.2) both;}
 .celebrate .winnerName{background:linear-gradient(100deg,var(--text) 40%,var(--accent) 50%,var(--text) 60%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s ease .5s 2;}
 .total.bump{animation:bump .45s ease;}
-@media (prefers-reduced-motion: reduce){.pop,.celebrate .trophy,.celebrate.winnerBox,.celebrate .winnerName,.total.bump,.chip.on,.seg.on{animation:none}.btn,.chip,.seg,.dealer,.nameBtn{transition:none}}
+@media (prefers-reduced-motion: reduce){.overlay,.sheet,.sheetBody.swap,.overlay.closing,.overlay.closing .sheet,.pop,.celebrate .trophy,.celebrate.winnerBox,.celebrate .winnerName,.total.bump,.chip.on,.seg.on{animation:none}.btn,.chip,.seg,.dealer,.nameBtn,.opt{transition:none}}
 </style>
 </head>
 <body>
@@ -445,13 +473,14 @@ function renderBoard(){
   window.scrollTo(0, scrollY);
   animateBoard(beforeCards, beforeD, t);
   if(justFinished) celebrate();
-  const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>confirmDialog(
-    `Undo round ${state.rounds.length}? Its scores will be removed.`,
-    "Cancel","Yes, undo",()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); }));
+  const undo = app.querySelector("#undoBtn"); if(undo) undo.addEventListener("click",()=>confirmDialog({
+    icon:"↩&#xFE0E;", tone:"danger", title:`Undo round ${state.rounds.length}?`,
+    msg:"Its scores will be removed.", yes:"Undo", kind:"danger",
+    onYes:()=>{ state.rounds=state.rounds.slice(0,-1); saveGame(); renderBoard(); }}));
   const add = app.querySelector("#addBtn"); if(add) add.addEventListener("click",()=>openRound());
-  const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",()=>confirmDialog(
-    "Start a new game with the same players? This game's scores will be cleared.",
-    "Cancel","Play again",rematch));
+  const rematchBtn = app.querySelector("#rematchBtn"); if(rematchBtn) rematchBtn.addEventListener("click",()=>confirmDialog({
+    icon:"↻", title:"Play again?", msg:`Same players, every score back to <b>0</b>.`,
+    yes:"Play again", kind:"gold", onYes:rematch}));
   app.querySelectorAll(".histRow").forEach(row=>{
     row.addEventListener("click",()=>{
       const ri=+row.dataset.ri;
@@ -483,15 +512,21 @@ function editName(id){
 }
 
 function confirmNew(){
-  showDialog({title:"Start a new game?", msg:"This clears the current scores.", stacked:true, buttons:[
-    {label:"Same players", kind:"gold", onClick:()=>confirmDialog(
-      "Are you sure? All current scores will be cleared and a new game starts with the same players.",
-      "Cancel","Yes, restart",rematch)},
-    {label:"New players", kind:"danger", onClick:()=>confirmDialog(
-      "Are you sure? All current scores will be cleared and you'll go back to setup to pick new players.",
-      "Cancel","Yes, new players",newPlayers)},
-    {label: state.rounds.length>=state.maxRounds ? "Cancel" : "Keep playing"},
-  ]});
+  const over = state.rounds.length>=state.maxRounds;
+  const back = {label:"Back", next:null};
+  const sure = (title,msg,yes,kind,onYes)=>({icon:"!", tone:"danger", title, msg,
+    buttons:[back,{label:yes,kind,onClick:onYes}]});
+  const menu = {icon:"♠", title:"New game",
+    msg: over ? "Start the next game." : `You're on round <b>${state.rounds.length+1}</b> of ${state.maxRounds}. Current scores will be cleared.`,
+    options:[
+      {icon:"↻", label:"Same players", sub:"Keep everyone, reset scores to 0",
+       next: sure("Restart with same players?","All scores from this game will be cleared.","Restart","gold",rematch)},
+      {icon:"+", label:"New players", sub:"Back to setup to pick players", tone:"danger",
+       next: sure("Go back to setup?","This game and all its scores will be deleted.","Delete game","danger",newPlayers)},
+    ],
+    buttons:[{label: over ? "Cancel" : "Keep playing"}]};
+  back.next = menu;
+  showDialog(menu);
 }
 function newPlayers(){
   setupNames=["","","","",""]; setupDealer=0; setupCount=state.players.length; setupRounds=state.maxRounds;
@@ -792,11 +827,10 @@ function saveRound(){
 
   const emptyOnes = anyCheat ? [] : state.players.filter(p=>entry[p.id].status==="hand" && entry[p.id].hand==="");
   if(emptyOnes.length){
-    confirmDialog(
-      `${emptyOnes.map(p=>esc(p.name)).join(", ")} ${emptyOnes.length>1?"have":"has"} no hand value (counts as 0).`,
-      "Go back","Save as 0",
-      ()=>commitRound(deltas)
-    );
+    confirmDialog({
+      icon:"!", tone:"info", title:"Missing hand value",
+      msg:`${emptyOnes.map(p=>`<b>${esc(p.name)}</b>`).join(", ")} ${emptyOnes.length>1?"have":"has"} no hand value. It will count as <b>0</b>.`,
+      no:"Go back", yes:"Save as 0", onYes:()=>commitRound(deltas)});
     return;
   }
   commitRound(deltas);
@@ -810,30 +844,71 @@ function commitRound(deltas){
   closeRound();
   renderBoard();
 }
-// Generic popup. buttons: [{label, kind:"primary|secondary|gold|danger", onClick}]
-// A button without onClick just closes it. Tapping outside or pressing Esc closes it too.
-function showDialog({title="", msg="", buttons, stacked=false}){
+// Popup sheet. A step is {icon, tone:"danger|info", title, msg, options, buttons}.
+// options: big rows [{icon, label, sub, tone, next|onClick}]; buttons: [{label, kind, next|onClick}].
+// "next" swaps to another step in the same sheet; anything else closes it first.
+// Tapping outside, swiping the sheet down or pressing Esc closes it.
+function showDialog(step){
   const ov=document.createElement("div");
   ov.className="overlay";
-  ov.innerHTML=`<div class="card pop dialog" role="dialog" aria-modal="true">
-    ${title?`<p class="disp" style="font-weight:700;font-size:18px;margin-bottom:6px;">${title}</p>`:""}
-    <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;line-height:1.5;">${msg}</p>
-    <div style="display:${stacked?"grid":"flex"};gap:10px;">
-      ${buttons.map((b,i)=>`<button class="btn ${b.kind||"secondary"}" data-i="${i}" style="flex:1;">${b.label}</button>`).join("")}
-    </div></div>`;
-  const close=()=>{ ov.remove(); document.removeEventListener("keydown",onKey); };
-  const onKey=e=>{ if(e.key==="Escape") close(); };
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="sheetBody"></div></div>`;
+  const sheet=ov.firstElementChild, body=sheet.firstElementChild;
+  const back=document.activeElement;
+  let cur, closed=false;
+  const paint=(st,swap)=>{
+    cur=st;
+    body.innerHTML=`
+      ${st.icon?`<div class="dIcon ${st.tone||""}" aria-hidden="true">${st.icon}</div>`:""}
+      <p class="dTitle" id="dTitle">${st.title}</p>
+      ${st.msg?`<p class="dMsg">${st.msg}</p>`:""}
+      ${st.options?`<div class="opts">${st.options.map((o,i)=>`<button class="opt ${o.tone||""}" data-o="${i}">
+        <span class="oi" aria-hidden="true">${o.icon}</span><span class="ot"><b>${o.label}</b><span>${o.sub}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`:""}
+      <div class="dBtns">${(st.buttons||[]).map((x,i)=>`<button class="btn ${x.kind||"secondary"}" data-b="${i}">${x.label}</button>`).join("")}</div>`;
+    if(swap){ body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap"); }
+    (body.querySelector("[data-o]")||body.querySelector("[data-b]")).focus({preventScroll:true}); // safe choice first
+  };
+  const close=(then)=>{
+    if(closed) return; closed=true;
+    document.removeEventListener("keydown",onKey);
+    const done=()=>{ ov.remove(); if(back&&back.isConnected) back.focus({preventScroll:true}); };
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) done();
+    else { ov.classList.add("closing"); setTimeout(done,190); }
+    if(then) then();
+  };
+  const pick=(x)=>{ if(x.next) paint(x.next,true); else close(x.onClick); };
+  const onKey=e=>{
+    if(e.key==="Escape") close();
+    else if(e.key==="Tab"){ // keep focus inside the sheet
+      const f=[...body.querySelectorAll("button")], i=f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+    }
+  };
   ov.addEventListener("click",e=>{
     if(e.target===ov) return close();
-    const b=e.target.closest("[data-i]"); if(!b) return;
-    close(); const fn=buttons[+b.dataset.i].onClick; if(fn) fn();
+    const o=e.target.closest("[data-o]"); if(o) return pick(cur.options[+o.dataset.o]);
+    const b=e.target.closest("[data-b]"); if(b) pick(cur.buttons[+b.dataset.b]);
   });
+  // Swipe down to dismiss.
+  let y0=null, dy=0;
+  sheet.addEventListener("pointerdown",e=>{ if(e.pointerType!=="mouse"){ y0=e.clientY; dy=0; } });
+  sheet.addEventListener("pointermove",e=>{
+    if(y0===null) return; dy=Math.max(0,e.clientY-y0);
+    if(dy>6){ sheet.style.transition="none"; sheet.style.transform=`translateY(${dy}px)`; }
+  });
+  const end=()=>{
+    if(y0===null) return; y0=null;
+    if(dy>90) return close();
+    sheet.style.transition="transform .2s ease"; sheet.style.transform="";
+  };
+  sheet.addEventListener("pointerup",end); sheet.addEventListener("pointercancel",end);
+  sheet.addEventListener("click",e=>{ if(dy>6){ e.stopPropagation(); dy=0; } },true); // a drag isn't a tap
   document.addEventListener("keydown",onKey);
+  paint(step);
   document.body.appendChild(ov);
-  ov.querySelector('[data-i="0"]').focus({preventScroll:true}); // focus the safe choice
+  body.querySelector("[data-o],[data-b]").focus({preventScroll:true});
 }
-function confirmDialog(msg,noLabel,yesLabel,onYes){
-  showDialog({msg, buttons:[{label:noLabel},{label:yesLabel,kind:"primary",onClick:onYes}]});
+function confirmDialog({icon,tone,title,msg,no="Cancel",yes,kind="primary",onYes}){
+  showDialog({icon,tone,title,msg,buttons:[{label:no},{label:yes,kind,onClick:onYes}]});
 }
 
 document.addEventListener("pointerdown",e=>{
