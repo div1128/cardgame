@@ -51,9 +51,28 @@ copy saved on the phone. For the best experience, add it to your home screen
 - Tap a round in the history table to fix it, or use **Undo last**.
 - **New game** lets you restart with the same players or go back to setup.
 
+## Tests and deploys
+
+Every push and pull request runs the full test suite on GitHub Actions
+(`.github/workflows/ci.yml`): an emulated iPhone plays through setup, scoring,
+editing, popups, end of game, offline mode, the update popup, and small/large
+screens. A push to `main` is deployed to GitHub Pages **only if all tests pass**.
+
+CI also fails if the app changed but `VERSION` in `sw.js` wasn't raised.
+
+Run the tests locally:
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file).
 - `sw.js`: offline support. Bump `VERSION` in it when releasing a change.
 - `manifest.json`, `icons/`: home-screen app name and icon.
+- `tests/`: automated tests (`npm test`).
+- `.github/workflows/ci.yml`: runs the tests and deploys.
 - `Cardgame.pdf`: an early design mockup of the setup screen.
