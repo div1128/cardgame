@@ -916,6 +916,10 @@ document.addEventListener("pointerdown",e=>{
 },{passive:true});
 loadGame();
 render();
+// Offline mode: save a copy of the app on the phone (needs http/https, not file://).
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
 </script>
 </body>
 </html>

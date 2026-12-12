@@ -22,6 +22,13 @@ the scores.
 The app follows your phone's light/dark setting. Tap ☀ / ☾ at the top to pick
 one yourself; your choice is remembered.
 
+### Offline
+
+After you open the app once with internet, it also works with no connection.
+With internet it always loads the newest version; without it, it opens the
+copy saved on the phone. For the best experience, add it to your home screen
+(Safari: Share → **Add to Home Screen**).
+
 ## Scoring rules
 
 **Lowest total wins.**
@@ -47,4 +54,6 @@ one yourself; your choice is remembered.
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file).
+- `sw.js`: offline support. Bump `VERSION` in it when releasing a change.
+- `manifest.json`, `icons/`: home-screen app name and icon.
 - `Cardgame.pdf`: an early design mockup of the setup screen.
