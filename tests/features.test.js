@@ -1,6 +1,6 @@
 // Setup, scoring variants, dealer/LEAD rules, editing, saving, end of game,
 // screen sizes, themes, reduced motion and safety.
-const {chromium,devices}=require('playwright');
+const {chromium,devices}=require('./coverage');
 const ok=(c,m)=>{ console.log((c?'PASS':'FAIL')+'  '+m); if(!c) process.exitCode=1; };
 const path=require('path');
 const FILE='file://'+path.resolve(__dirname,'..','index.html');

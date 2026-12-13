@@ -33,12 +33,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      - name: Check the version was raised
+      - name: Release checks (version raised, tests added)
         env:
           BASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'origin/main' }}
-        run: node tests/version-check.js "$BASE"
+        run: node tests/release-check.js "$BASE"
 
-      - name: Run all tests
+      - name: Run all tests + coverage (must stay at or above tests/coverage-min.json)
         run: npm test
 
   deploy:

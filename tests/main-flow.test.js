@@ -1,5 +1,5 @@
 // Main game flow, driven through the real UI on an emulated iPhone.
-const {chromium,devices}=require('playwright');
+const {chromium,devices}=require('./coverage');
 const path=require('path');
 const FILE='file://'+path.resolve(__dirname,'..','index.html');
 

@@ -1,5 +1,5 @@
 // Offline mode: saved copy, airplane mode, upgrades, weak signal.
-const {chromium,devices}=require('playwright'); const fs=require('fs');
+const {chromium,devices}=require('./coverage'); const fs=require('fs');
 const path=require('path');
 const U=process.env.BASE_URL, SITE=process.env.SITE_DIR+'/', SLOW=process.env.SLOW_FLAG;
 const CUR=+require('fs').readFileSync(SITE+'sw.js','utf8').match(/VERSION = "v(\d+)"/)[1];

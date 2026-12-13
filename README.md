@@ -54,11 +54,18 @@ copy saved on the phone. For the best experience, add it to your home screen
 ## Tests and deploys
 
 Every push and pull request runs the full test suite on GitHub Actions
-(`.github/workflows/ci.yml`): an emulated iPhone plays through setup, scoring,
-editing, popups, end of game, offline mode, the update popup, and small/large
-screens. A push to `main` is deployed to GitHub Pages **only if all tests pass**.
+(`.github/workflows/ci.yml`). An emulated iPhone plays through setup, scoring,
+editing, popups, end of game, offline mode, the update popup, themes, and
+small/large screens. A push to `main` is deployed to GitHub Pages **only if
+everything passes**.
 
-CI also fails if the app changed but `VERSION` in `sw.js` wasn't raised.
+CI also fails if:
+- the share of the app's code run by the tests drops below
+  `tests/coverage-min.json` (currently 95%),
+- the app changed but no test was added or updated,
+- the app changed but `VERSION` in `sw.js` wasn't raised.
+
+The rules for making changes are in `CLAUDE.md`.
 
 Run the tests locally:
 
@@ -73,6 +80,7 @@ npm test
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file).
 - `sw.js`: offline support. Bump `VERSION` in it when releasing a change.
 - `manifest.json`, `icons/`: home-screen app name and icon.
-- `tests/`: automated tests (`npm test`).
+- `tests/`: automated tests (`npm test`) and release checks.
+- `CLAUDE.md`: rules for making changes (tests, coverage, version).
 - `.github/workflows/ci.yml`: runs the tests and deploys.
 - `Cardgame.pdf`: an early design mockup of the setup screen.
