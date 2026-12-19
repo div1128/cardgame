@@ -106,6 +106,27 @@ const ok = (c, m) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + m); if (!c) pr
   ok(!(await pg.$('canvas')), 'game over: no confetti when the phone asks for less motion');
   await pg.context().close();
 
+  // ---------- Tie rule played through the screens ----------
+  pg = await newPage();
+  await pg.tap('[data-count="2"]'); await pg.fill('[data-name="0"]', 'Ali'); await pg.fill('[data-name="1"]', 'Sara');
+  await pg.tap('[data-dealer="0"]'); await pg.tap('[data-rounds="10"]'); await pg.tap('#startBtn'); await pg.waitForTimeout(300);
+  const play = async (winner, loser, hand) => { await pg.tap('#addBtn'); await pg.waitForTimeout(250); await pg.tap(`[data-st="won"][data-p="${winner}"]`); await pg.fill(`#block-${loser} input`, String(hand)); await pg.tap('#saveBtn'); await pg.waitForTimeout(800); };
+  const hdr = () => pg.textContent('header p.mono');
+  await play('p1', 'p0', 6);   // Ali 6, Sara -6 → Ali highest
+  ok((await hdr()).includes('Ali deals') && !(await hdr()).includes('again'), 'tie rule: Ali highest → Ali deals');
+  await play('p0', 'p1', 6);   // Ali 0, Sara 0 → tie, Ali dealt last
+  ok((await hdr()).includes('Ali deals again'), 'tie rule: 0–0 tie, Ali dealt last → "Ali deals again"');
+  await play('p0', 'p1', 2);   // Ali -6, Sara 2 → Sara highest
+  ok((await hdr()).includes('Sara deals') && !(await hdr()).includes('again'), 'tie rule: Ali scores less → deal moves to Sara');
+  await pg.tap('#undoBtn'); await pg.locator('.overlay button', { hasText: 'Undo' }).tap(); await pg.waitForTimeout(400);
+  ok((await hdr()).includes('Ali deals again'), 'tie rule: undo puts the deal back to "Ali deals again"');
+  await pg.locator('.histRow').first().tap(); await pg.waitForTimeout(250);
+  await pg.fill('#block-p0 input', '20'); await pg.tap('#saveBtn'); await pg.waitForTimeout(800);   // round 1 now Ali 20 → Ali 14, Sara 0
+  ok((await hdr()).includes('Ali deals') && !(await hdr()).includes('again'), 'tie rule: editing an old round recalculates the dealer');
+  await pg.tap('#rulesBtn'); await pg.waitForTimeout(200);
+  ok((await pg.textContent('body')).includes('deals again'), 'Rules panel explains the tie rule');
+  await pg.context().close();
+
   // ---------- Older saved game without a first dealer ----------
   pg = await newPage();
   await pg.evaluate(() => localStorage.setItem('scorecard-game-v1', JSON.stringify({ screen: 'play', players: [{ id: 'p0', name: 'A' }, { id: 'p1', name: 'B' }], maxRounds: 5, rounds: [] })));

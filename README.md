@@ -42,8 +42,11 @@ copy saved on the phone. For the best experience, add it to your home screen
 - If someone is caught **cheating**, they score **+50** and everyone else
   scores **0** for that round.
 - You choose who **deals first**. After that, the dealer icon (**D**) moves to
-  the player with the **highest total**, who deals the next round. On a tie, the one who scored more in the last
-  round deals.
+  the player with the **highest total**, who deals the next round.
+- **Tie for highest total:** if last round's dealer is one of the tied players,
+  they **deal again**. To move the deal on, they have to score less. If the
+  dealer isn't in the tie, whoever scored more in the last round deals, then
+  whoever was entered first.
 
 ## Editing during a game
 
@@ -61,7 +64,7 @@ everything passes**.
 
 CI also fails if:
 - the share of the app's code run by the tests drops below
-  `tests/coverage-min.json` (currently 95%),
+  `tests/coverage-min.json` (currently 96%),
 - the app changed but no test was added or updated,
 - the app changed but `VERSION` in `sw.js` wasn't raised.
 

@@ -239,21 +239,30 @@ function computeDeltas(players, e){
   });
   return {deltas:d, anyCheat};
 }
-// Next dealer = player with the highest total. Ties go to whoever scored
-// higher in the last round, then to the earlier player in seat order.
-function nextDealer(t){
-  if(state.rounds.length===0)
-    return state.players.find(p=>p.id===state.firstDealer) || state.players[0];
-  const last = state.rounds[state.rounds.length-1];
-  let best = null;
-  state.players.forEach(p=>{
-    if(!best) { best=p; return; }
-    const d = t[p.id]-t[best.id];
-    const lastD = last ? (last.deltas[p.id]||0)-(last.deltas[best.id]||0) : 0;
-    if(d>0 || (d===0 && lastD>0)) best=p;
+// Who deals each round. Round 1: the chosen first dealer. After that, the
+// player with the highest total deals. On a tie for highest:
+//   1. if last round's dealer is one of them, they deal again (to move the
+//      deal on, they have to score less);
+//   2. otherwise whoever scored more in the last round;
+//   3. then the earlier player in seat order.
+// Worked out from the start every time, so editing or undoing a round keeps it right.
+function dealerPlan(){
+  const first = state.players.find(p=>p.id===state.firstDealer) || state.players[0];
+  const plan = [{p:first, again:false}];
+  const t = {}; state.players.forEach(p=>t[p.id]=0);
+  state.rounds.forEach(r=>{
+    state.players.forEach(p=>t[p.id]+=r.deltas[p.id]||0);
+    const prev = plan[plan.length-1].p;
+    const top = Math.max(...state.players.map(p=>t[p.id]));
+    const tied = state.players.filter(p=>t[p.id]===top);
+    if(tied.length>1 && tied.includes(prev)) return plan.push({p:prev, again:true});
+    let best = tied[0];
+    tied.forEach(p=>{ if((r.deltas[p.id]||0) > (r.deltas[best.id]||0)) best=p; });
+    plan.push({p:best, again:false});
   });
-  return best;
+  return plan;
 }
+function nextDealer(){ return dealerPlan()[state.rounds.length]; }
 function totals(){
   const t={}; state.players.forEach(p=>t[p.id]=0);
   state.rounds.forEach(r=>state.players.forEach(p=>t[p.id]+=r.deltas[p.id]||0));
@@ -343,7 +352,8 @@ function renderBoard(){
   const ranked = [...state.players].sort((a,b)=>t[a.id]-t[b.id]);
   const lead = ranked.length ? t[ranked[0].id] : 0;
   const done = state.rounds.length >= state.maxRounds;
-  const dealer = done ? null : nextDealer(t);
+  const next = done ? null : nextDealer();
+  const dealer = next && next.p;
   const lastRound = state.rounds[state.rounds.length-1];
   // During play, only highlight a single clear leader (not a tie, not before round 1).
   const soloLead = state.rounds.length>0 && state.players.filter(x=>t[x.id]===lead).length===1;
@@ -363,7 +373,7 @@ function renderBoard(){
       <header style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px;">
         <div>
           <h1 class="disp" style="color:var(--on-page);font-size:28px;font-weight:800;letter-spacing:-.02em;">Scorecard</h1>
-          <p class="mono" style="color:var(--on-page-muted);font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--accent-text);font-weight:700;">${esc(dealer.name)} deals</span>`:""}</p>
+          <p class="mono" style="color:var(--on-page-muted);font-size:13px;margin-top:2px;">Round ${Math.min(state.rounds.length,state.maxRounds)} / ${state.maxRounds}${dealer?` · <span style="color:var(--accent-text);font-weight:700;">${esc(dealer.name)} deals${next.again?" again":""}</span>`:""}</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           ${themeBtnHTML()}
@@ -380,7 +390,7 @@ function renderBoard(){
           <li>The winner's joker <b>doubles the whole round</b> (×2); double joker is <b>×4</b>.</li>
           <li>Won by handing from a player? That player gets <b>+10</b>.</li>
           <li>A cheater scores <b>+50</b>; everyone else gets <b>0</b> that round.</li>
-          <li>Tap <b>D</b> to pick who <b>deals first</b>. After that, the <b>D</b> moves to the player with the <b>highest total</b>.</li>
+          <li>Tap <b>D</b> to pick who <b>deals first</b>. After that, the <b>D</b> moves to the player with the <b>highest total</b>. On a tie, last round's dealer <b>deals again</b>.</li>
         </ul>
       </div>`:""}
 

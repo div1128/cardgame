@@ -53,7 +53,23 @@ const FILE='file://'+path.resolve(__dirname,'..','index.html');
  await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('scorecard-game-v1'));
    s.rounds=[{deltas:{p0:10,p1:10,p2:0}},{deltas:{p0:5,p1:15,p2:20}},{deltas:{p0:15,p1:5,p2:0}}]; localStorage.setItem('scorecard-game-v1',JSON.stringify(s));});
  await pg.reload(); await pg.waitForTimeout(500);
- ok((await h.header()).includes('Player 1 deals'),'dealer tie (30–30) → who scored more last round (P1 +15)');
+ ok((await h.header()).includes('Player 2 deals again'),'dealer tie (30–30) with last dealer in it → last dealer (P2) deals again');
+ // tie that doesn't include last round's dealer → whoever scored more last round
+ await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('scorecard-game-v1')); s.firstDealer='p0';
+   s.rounds=[{deltas:{p0:-6,p1:10,p2:4}},{deltas:{p0:16,p1:-6,p2:6}}]; localStorage.setItem('scorecard-game-v1',JSON.stringify(s));});
+ await pg.reload(); await pg.waitForTimeout(500);
+ ok((await h.header()).includes('Player 1 deals') && !(await h.header()).includes('again'),'dealer tie without last dealer (P2 dealt) → scored more last round (P1 +16)');
+ // same, but equal last round too → first in player order
+ await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('scorecard-game-v1')); s.firstDealer='p0';
+   s.rounds=[{deltas:{p0:-6,p1:8,p2:8}}]; localStorage.setItem('scorecard-game-v1',JSON.stringify(s));});
+ await pg.reload(); await pg.waitForTimeout(500);
+ ok((await h.header()).includes('Player 2 deals'),'dealer tie, equal last round, dealer not in it → first in player order (P2)');
+ // three-way tie including last dealer → they deal again
+ await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('scorecard-game-v1')); s.firstDealer='p2';
+   s.rounds=[{deltas:{p0:5,p1:5,p2:5}}]; localStorage.setItem('scorecard-game-v1',JSON.stringify(s));});
+ await pg.reload(); await pg.waitForTimeout(500);
+ ok((await h.header()).includes('Player 3 deals again'),'three-way tie including last dealer → last dealer (P3) deals again');
+ ok(await pg.locator('.pcard[data-pid="p2"] .dealer.on').count()===1,'D icon sits on the player who deals again');
  await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('scorecard-game-v1'));
    s.rounds=[{deltas:{p0:5,p1:5,p2:20}}]; localStorage.setItem('scorecard-game-v1',JSON.stringify(s));});
  await pg.reload(); await pg.waitForTimeout(500);

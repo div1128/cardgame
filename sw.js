@@ -7,7 +7,7 @@
 //
 // Bump VERSION when releasing a change: the phone then deletes the old copy,
 // and anyone with the app open gets an "Update available" popup.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "scorecard-" + VERSION;
 const APP_FILES = [
   "./",
